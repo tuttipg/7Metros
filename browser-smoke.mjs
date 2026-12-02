@@ -5,7 +5,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 
 const ROOT = process.cwd();
-const USE_SAFE_PREVIEW = process.env.BROWSER_SMOKE_SAFE_PREVIEW === '1';
+const USE_DEMO = process.argv.includes('--demo');
+const USE_SAFE_PREVIEW = USE_DEMO || process.env.BROWSER_SMOKE_SAFE_PREVIEW === '1';
 const PORT = USE_SAFE_PREVIEW ? 8765 : 4173;
 const DEBUG_PORT = 9222;
 const MIMES = {
@@ -21,6 +22,7 @@ const MIMES = {
 };
 
 function findChrome() {
+  if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
   for (const command of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']) {
     const probe = spawnSync('which', [command], { encoding: 'utf8' });
     if (probe.status === 0 && probe.stdout.trim()) return probe.stdout.trim();
@@ -49,7 +51,7 @@ const server = createServer(async (req, res) => {
 
 let previewProcess = null;
 if (USE_SAFE_PREVIEW) {
-  previewProcess = spawn('python', ['preview_safe.py', '--port', String(PORT)], {
+  previewProcess = spawn('python', ['preview_safe.py', '--port', String(PORT), ...(USE_DEMO ? ['--demo'] : [])], {
     stdio: ['ignore', 'ignore', 'pipe']
   });
   const deadline = Date.now() + 10000;
@@ -78,6 +80,8 @@ const chrome = spawn(findChrome(), [
   '--no-sandbox',
   '--disable-gpu',
   '--disable-dev-shm-usage',
+  // Defense in depth: even apart from the demo CSP, make off-host traffic fail.
+  ...(USE_DEMO ? ['--proxy-server=http://127.0.0.1:1'] : []),
   `--remote-debugging-port=${DEBUG_PORT}`,
   '--remote-debugging-address=127.0.0.1',
   '--user-data-dir=/tmp/7metros-browser-smoke',
@@ -102,6 +106,7 @@ class Cdp {
     this.nextId = 1;
     this.pending = new Map();
     this.exceptions = [];
+    this.requests = [];
   }
   async open() {
     await new Promise((resolve, reject) => {
@@ -116,6 +121,9 @@ class Cdp {
         if (message.error) reject(new Error(message.error.message));
         else resolve(message.result || {});
         return;
+      }
+      if (message.method === 'Network.requestWillBeSent') {
+        this.requests.push(message.params.request.url);
       }
       if (message.method === 'Runtime.exceptionThrown') {
         const detail = message.params?.exceptionDetails;
@@ -141,6 +149,7 @@ async function createTab() {
   await cdp.open();
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
+  if (USE_DEMO) await cdp.send('Network.enable');
   await cdp.send('Emulation.setDeviceMetricsOverride', {
     width: 412, height: 915, deviceScaleFactor: 2, mobile: true
   });
@@ -181,9 +190,62 @@ async function loadPage(cdp, pathname, readyExpression, probeExpression = 'null'
   }
 }
 
-try {
-  await waitForDebugger();
-  const cdp = await createTab();
+async function evaluate(cdp, expression) {
+  const response = await cdp.send('Runtime.evaluate', { expression, returnByValue: true });
+  return response.result?.value;
+}
+
+async function waitForDemo(cdp, expression, message) {
+  for (let attempt = 0; attempt < 70; attempt++) {
+    try {
+      if (await evaluate(cdp, expression)) return;
+    } catch {
+      // The current page may be changing while Chrome restores navigation.
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.fail(message);
+}
+
+async function runDemo(cdp) {
+  const home = await loadPage(cdp, '/index.html',
+    `document.querySelector('#data-health-label')?.textContent === '4 partidos cargados'`);
+  assert.match(home.html, /data-preview-mode="demo"/);
+  assert.match(home.html, /data-kpi="goals"[^>]*>97</);
+  await evaluate(cdp, `(() => {
+    document.querySelector('#mobile-search').click();
+    const input = document.querySelector('#global-search-input');
+    input.value = 'Horizonte';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await waitForDemo(cdp,
+    `document.querySelector('#global-search-results a[href^="club.html"]')?.textContent.includes('Club Demo Horizonte')`,
+    'La búsqueda móvil debe mostrar el club ficticio');
+  await evaluate(cdp, `document.querySelector('#global-search-results a[href^="club.html"]').click()`);
+  await waitForDemo(cdp,
+    `location.pathname === '/club.html' && document.querySelector('#club-detail')?.textContent.includes('Club Demo Horizonte')`,
+    'El resultado de búsqueda debe abrir una ficha con datos');
+  const history = await cdp.send('Page.getNavigationHistory');
+  await cdp.send('Page.navigateToHistoryEntry', { entryId: history.entries[history.currentIndex - 1].id });
+  await waitForDemo(cdp,
+    `location.pathname === '/index.html' && document.querySelector('#data-health-label')?.textContent === '4 partidos cargados'`,
+    'Atrás debe recuperar la portada con datos');
+
+  const matches = await loadPage(cdp, '/partidos.html', `document.querySelector('.match-row .vs')`);
+  assert.match(matches.html, /<strong>27<span>–<\/span>24<\/strong>/, 'Mostrar el resultado ficticio 27–24');
+  assert.match(matches.html, /<strong class="vs">VS<\/strong>/, 'El pendiente debe mostrar VS');
+  assert.doesNotMatch(matches.html, /<strong>\s*0<span>–<\/span>0\s*<\/strong>/, 'No fabricar un 0–0');
+  await loadPage(cdp, '/partido.html?id=42', `document.querySelector('#match-detail')?.textContent.includes('VS')`);
+  await loadPage(cdp, '/jugador.html?id=21', `document.querySelector('#player-detail')?.textContent.includes('Alex Demo')`);
+  await loadPage(cdp, '/posiciones.html', `document.querySelector('#standings-body')?.textContent.includes('Club Demo')`);
+  const prefix = `http://127.0.0.1:${PORT}/`;
+  assert.ok(cdp.requests.some(url => url === prefix + 'preview-demo.mjs'), 'Debe utilizar el proveedor ficticio');
+  assert.deepEqual(cdp.requests.filter(url => !url.startsWith(prefix)), [], 'No debe salir tráfico de la demo');
+  assert.deepEqual(cdp.exceptions, []);
+  console.log(`Browser demo smoke: búsqueda, fichas, partidos, posiciones y Atrás; ${cdp.requests.length} solicitudes locales.`);
+}
+
+async function runLive(cdp) {
 
   const matchesResult = await loadPage(cdp, '/partidos.html',
     `document.querySelector('#match-count')?.textContent?.trim() !== '—' && document.querySelector('.match-row')`);
@@ -297,6 +359,13 @@ try {
     'La portada no debe elegir líderes desde planteles sin participaciones oficiales');
 
   console.log('Browser smoke: Chrome Android viewport + Supabase read-only OK');
+}
+
+try {
+  await waitForDebugger();
+  const cdp = await createTab();
+  if (USE_DEMO) await runDemo(cdp);
+  else await runLive(cdp);
   cdp.close();
 } finally {
   chrome.kill('SIGTERM');

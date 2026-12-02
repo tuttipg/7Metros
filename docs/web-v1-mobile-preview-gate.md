@@ -30,6 +30,8 @@ Ejecutar `python preview_safe.py --demo` y abrir `http://127.0.0.1:8765/` en la 
 
 La vista permite recorrer inicio, búsqueda, clubes, jugadores, partidos y posiciones. En el calendario ficticio hay partidos con marcador y programados sin marcador. El servidor de vista previa reemplaza en memoria la entrada al proveedor de datos, elimina la configuración de Supabase del bootstrap servido y bloquea las conexiones de datos desde el navegador. El sitio normal y `--offline` conservan sus comportamientos; no se despliega ni se escribe nada.
 
+Con Chrome/Chromium y Node 22 disponibles, `node browser-smoke.mjs --demo` repite el recorrido de forma automática y falla si detecta una solicitud fuera de localhost. Si Chrome no está en el PATH, configurar `CHROME_BIN` con su ruta. No sustituye una prueba física Android ni valida datos oficiales.
+
 ## Pruebas manuales — Chrome Android (anotar OK / falla, URL, dispositivo y fecha)
 
 1. **Inicio:** abrir la URL en una pestaña de incógnito, comprobar que se ve la portada y que no queda en pantalla de carga/error.
