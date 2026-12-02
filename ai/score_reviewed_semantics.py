@@ -61,6 +61,57 @@ def score_pilot(document, candidate_evidence, predictions=None):
             "possession_note": None if possession is not None else "No retained source-matched, per-frame possession prediction stream.",
             "full_match_generalization": False}
 
+def diagnose_possession(gt, predictions):
+    """Localize reviewed errors without treating abstention or visibility as ball matching."""
+    slices = {name: [] for name in (
+        "controlled_and_predicted_controlled",
+        "controlled_but_ball_unobserved",
+        "controlled_but_observed_without_control",
+        "free_but_predicted_controlled",
+        "free_and_predicted_free",
+        "free_but_ambiguous_or_unassigned",
+        "free_but_ball_unobserved",
+        "other_gt_states_not_diagnosed",
+    )}
+    visible_reviewed = 0
+    model_reported_observation_on_visible = 0
+    for frame, prediction in zip(gt.frames, predictions, strict=True):
+        if prediction["frame_index"] != frame["frame_index"]:
+            raise ValueError("possession diagnostic predictions are not aligned to GT")
+        label = frame["possession_state"]
+        state = prediction["possession_state"]
+        if frame["ball_state"] == "visible":
+            visible_reviewed += 1
+            model_reported_observation_on_visible += state != "unknown"
+        if label == "controlled":
+            if state == "controlled":
+                bucket = "controlled_and_predicted_controlled"
+            elif state == "unknown":
+                bucket = "controlled_but_ball_unobserved"
+            else:
+                bucket = "controlled_but_observed_without_control"
+        elif label == "free":
+            if state == "controlled":
+                bucket = "free_but_predicted_controlled"
+            elif state == "free":
+                bucket = "free_and_predicted_free"
+            elif state == "unknown":
+                bucket = "free_but_ball_unobserved"
+            else:
+                bucket = "free_but_ambiguous_or_unassigned"
+        else:
+            bucket = "other_gt_states_not_diagnosed"
+        slices[bucket].append(frame["frame_index"])
+    return {
+        "reviewed_frames": len(gt.frames),
+        "human_visible_ball_frames": visible_reviewed,
+        "model_reported_observation_on_human_visible_frames": model_reported_observation_on_visible,
+        "observation_note": "Reported observation only; ball localization and owner identity are not verified.",
+        "slices": {name: {"count": len(frames), "frames": frames}
+                   for name, frames in slices.items()},
+    }
+
+
 def score_ball_counts(comparison):
     if comparison.get("schema") != "sevenmetros.ball-model-heldout-comparison/v1":
         raise ValueError("unsupported ball evidence schema")
@@ -112,7 +163,8 @@ def replay_as_predictions(gt_doc, replay):
         state = states.get(row.get("state"))
         if state is None:
             raise ValueError("unsupported raw possession state")
-        if (state == "unknown") == bool(row.get("ball_observed")):
+        ball_observed = row.get("ball_observed")
+        if type(ball_observed) is not bool or (state == "unknown") == ball_observed:
             raise ValueError("ball observation flag contradicts raw state")
         if state == "controlled" and (type(row.get("track_id")) is not int or row["track_id"] < 0):
             raise ValueError("controlled candidate requires valid tracker ID")
@@ -136,6 +188,7 @@ def main():
     report = score_pilot(docs[0], docs[1], predictions=predictions)
     if replay_file:
         report["input_sha256_possession_replay"] = hashlib.sha256(replay_file.read_bytes()).hexdigest()
+        report["possession_diagnostics"] = diagnose_possession(validate_semantic_gt(docs[0]), predictions)
     report["ball_sample"] = score_ball_counts(docs[2])
     report["input_sha256"] = {label: hashlib.sha256(p.read_bytes()).hexdigest()
                               for label, p in zip(("human_semantic_gt", "event_candidates", "ball_comparison"), paths)}

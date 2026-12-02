@@ -26,3 +26,20 @@ El stream nuevo reproduce un CONTROL CHANGE? opositor en frame 151, pero el GT h
 La heurística de POS? se conserva como experimental; esta muestra demuestra que no puede alimentar estadísticas oficiales. La corrección de equipos desconocidos protege clasificación, pero no explica ni corrige por sí misma el error 151.
 
 Reproducir con el flag --possession-replay apuntando al JSON de evidencia; se valida hash original, offset y 20 frames completos. No se tocaron Supabase ni producción.
+
+## Diagnóstico por frame de los errores de POS?
+
+Con `--possession-replay`, el comando agrega `possession_diagnostics` al informe:
+listas de frames para cada combinación útil de GT humano y estado del replay.
+No modifica el F1 ni las reglas de asociación. Sin el replay, el informe no
+incluye estos diagnósticos.
+
+En el piloto Ferro–Luján, los cuatro controles omitidos (145, 146, 147 y
+164) coinciden con ausencia de observación de pelota en el replay. Por
+separado, ocho frames etiquetados como pelota libre quedaron marcados como
+control por el modelo (148, 149, 151–155 y 161). El replay reportó alguna
+observación de pelota en 14/20 frames en los que la revisión humana la vio:
+eso no demuestra que la detección se ubique en la pelota real. Estos dos
+grupos permiten priorizar la revisión de clips sin ajustar umbrales sobre
+la misma muestra de evaluación. No se valida identidad ni se infiere la
+causa del error.

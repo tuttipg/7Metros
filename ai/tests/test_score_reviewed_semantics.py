@@ -1,5 +1,6 @@
 import unittest
-from score_reviewed_semantics import score_pilot, score_ball_counts, replay_as_predictions
+from score_reviewed_semantics import score_pilot, score_ball_counts, replay_as_predictions, diagnose_possession
+from sevenmetros_ai.semantic_ground_truth import validate_semantic_gt
 
 def examples():
     gt = {"schema_version":"sevenmetros.semantic-gt/v1","status":"HUMAN_REVIEW_COMPLETE",
@@ -50,6 +51,34 @@ class ReviewedEvidenceTests(unittest.TestCase):
         self.assertEqual((scored['possession']['tp'],scored['possession']['fp'],scored['possession']['fn']),(0,8,4))
         self.assertEqual(scored['possession']['f1'],0)
         self.assertNotIn('controlled_identity_accuracy',scored['possession'])
+
+    def test_real_possession_diagnostics_separate_missing_observation_from_false_control(self):
+        from pathlib import Path
+        import json
+        root = Path(__file__).resolve().parents[2]
+        gt = json.loads((root / "ai/evidence/semantic/ferro_lujan_semantic_pilot_145_164_2026-10-06.json").read_text())
+        replay = json.loads((root / "ai/evidence/semantic/possession_replay_145_164_2026-10-29.json").read_text())
+        result = diagnose_possession(validate_semantic_gt(gt), replay_as_predictions(gt, replay))
+        self.assertEqual(result["reviewed_frames"], 20)
+        self.assertEqual(result["human_visible_ball_frames"], 20)
+        self.assertEqual(result["model_reported_observation_on_human_visible_frames"], 14)
+        slices = result["slices"]
+        self.assertEqual(slices["controlled_but_ball_unobserved"], {"count": 4, "frames": [145, 146, 147, 164]})
+        self.assertEqual(slices["controlled_but_observed_without_control"]["count"], 0)
+        self.assertEqual(slices["free_but_predicted_controlled"]["frames"], [148, 149, 151, 152, 153, 154, 155, 161])
+        self.assertEqual(slices["free_but_ambiguous_or_unassigned"]["frames"], [150])
+        self.assertEqual(slices["free_but_ball_unobserved"]["frames"], [162, 163])
+        self.assertEqual(sorted(frame for part in slices.values() for frame in part["frames"]), list(range(145, 165)))
+
+    def test_diagnostics_do_not_call_uncertain_human_labels_free(self):
+        gt, _ = examples()
+        rows = gt["proposed_labels_for_human_confirmation"]["frames"]
+        rows[1].update(ball_state="occluded", possession_state="unknown")
+        predictions = [{"frame_index": row["frame_index"], "possession_state": "free"} for row in rows]
+        predictions[1]["possession_state"] = "controlled"
+        result = diagnose_possession(validate_semantic_gt(gt), predictions)
+        self.assertEqual(result["slices"]["other_gt_states_not_diagnosed"]["frames"], [146])
+        self.assertEqual(result["slices"]["free_but_predicted_controlled"]["count"], 0)
 
     def test_replay_rejects_bad_source_video(self):
         from pathlib import Path
