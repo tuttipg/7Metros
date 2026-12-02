@@ -235,7 +235,31 @@ async function runDemo(cdp) {
   assert.match(matches.html, /<strong>27<span>–<\/span>24<\/strong>/, 'Mostrar el resultado ficticio 27–24');
   assert.match(matches.html, /<strong class="vs">VS<\/strong>/, 'El pendiente debe mostrar VS');
   assert.doesNotMatch(matches.html, /<strong>\s*0<span>–<\/span>0\s*<\/strong>/, 'No fabricar un 0–0');
-  await loadPage(cdp, '/partido.html?id=42', `document.querySelector('#match-detail')?.textContent.includes('VS')`);
+  assert.match(matches.html, /<small>Programado<\/small><span class="match-time">18:30<\/span>/,
+    'El horario debe acompañar el estado del partido programado');
+  for (const width of [320, 390, 650, 940]) {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height: 850, deviceScaleFactor: 1, mobile: true });
+    await waitForDemo(cdp, `innerWidth === ${width}`, 'Chrome debe aplicar el ancho solicitado');
+    const fits = await evaluate(cdp, `[...document.querySelectorAll('.match-row')].every(row => {
+      const link = row.querySelector('.match-link');
+      const names = [...row.querySelectorAll('.match-team > span:not(.mini-badge)')];
+      return document.documentElement.scrollWidth <= innerWidth + 1 &&
+        getComputedStyle(row.querySelector('.match-meta')).display !== 'none' &&
+        link.getBoundingClientRect().height >= 44 &&
+        names.length === 2 && names.every(name => name.scrollWidth <= name.clientWidth + 1);
+    })`);
+    assert.equal(fits, true, `Calendario legible y detalle accesible en ${width}px`);
+  }
+  await evaluate(cdp, `(() => {
+    const filter = document.querySelector('#match-status');
+    filter.value = 'Programado';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await waitForDemo(cdp, `document.querySelectorAll('.match-row').length === 1 &&
+    document.querySelector('#match-count').textContent === '1 partido'`, 'El filtro debe actualizar el listado y conteo');
+  await evaluate(cdp, `document.querySelector('.match-link[href="partido.html?id=42"]').click()`);
+  await waitForDemo(cdp, `location.pathname === '/partido.html' && location.search === '?id=42' &&
+    document.querySelector('#match-detail')?.textContent.includes('VS')`, 'El botón móvil debe abrir la ficha programada');
   await loadPage(cdp, '/jugador.html?id=21', `document.querySelector('#player-detail')?.textContent.includes('Alex Demo')`);
   await loadPage(cdp, '/posiciones.html', `document.querySelector('#standings-body')?.textContent.includes('Club Demo')`);
   const prefix = `http://127.0.0.1:${PORT}/`;

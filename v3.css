@@ -518,3 +518,56 @@ body[data-page="inicio"] .hero-mark b{font-size:clamp(62px,7vw,103px)}
 @media(max-width:480px){
   body[data-page="inicio"] .hero-actions{display:grid;grid-template-columns:minmax(0,1fr)}
 }
+
+/* The calendar keeps its only detail link and full club names on touch screens. */
+body[data-page="partidos"] .match-row .match-time{
+  display:block;
+  margin-top:3px;
+  font-size:11px;
+  color:#526477;
+}
+body[data-page="partidos"] .match-row .result small{font-size:10px;color:#526477}
+@media(max-width:940px){
+  body[data-page="partidos"] .match-row{
+    grid-template-columns:minmax(0,1fr) minmax(66px,.65fr) minmax(0,1fr);
+    grid-template-areas:"date . ." "home score away" "detail detail detail";
+    column-gap:9px;
+    row-gap:10px;
+    padding:12px;
+    align-items:center;
+  }
+  body[data-page="partidos"] .match-date-box{grid-area:date;width:38px;height:40px}
+  body[data-page="partidos"] .match-meta{grid-column:1/-1;grid-row:1;padding-left:50px;display:block;min-width:0;font-size:12px}
+  body[data-page="partidos"] .match-team.home{grid-area:home}
+  body[data-page="partidos"] .match-team.away{grid-area:away}
+  body[data-page="partidos"] .match-row .result{grid-area:score}
+  body[data-page="partidos"] .match-team{
+    flex-direction:column;
+    gap:5px;
+    min-width:0;
+    font-size:13px;
+    line-height:1.3;
+    text-align:center;
+    justify-content:center;
+  }
+  body[data-page="partidos"] .match-team>span:not(.mini-badge){
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  body[data-page="partidos"] .match-team .mini-badge{order:-1}
+  body[data-page="partidos"] .match-row .result strong{font-size:21px}
+  body[data-page="partidos"] .match-row .result strong.vs{font-size:13px}
+  body[data-page="partidos"] .match-row .match-link{
+    grid-area:detail;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:44px;
+    border:1px solid #dbe4ed;
+    border-radius:9px;
+    background:#f6f8fa;
+    color:#173958;
+    font-size:13px;
+  }
+  body[data-page="partidos"] .match-row .match-link:hover{background:#e9eff6}
+}

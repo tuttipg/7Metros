@@ -45,7 +45,8 @@ function matchCard(match) {
   const isFinal = match.status === 'Finalizado';
   const middle = isFinal
     ? `<strong>${match.homeScore}<span>–</span>${match.awayScore}</strong><small>FINAL</small>`
-    : `<strong class="vs">VS</strong><small>${esc(match.status === 'Programado' ? (match.time || 'Horario a confirmar') : match.status)}</small>`;
+    : `<strong class="vs">VS</strong><small>${esc(match.status)}</small>${match.status === 'Programado'
+      ? `<span class="match-time">${esc(match.time || 'Horario a confirmar')}</span>` : ''}`;
 
   return `<article class="card match-row">
     <div class="match-date-box"><span>${d.day}</span><small>${d.month}</small></div>
