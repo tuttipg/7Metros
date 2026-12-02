@@ -33,3 +33,16 @@ export function withMatchListFilters(href, { status, club, order }, scope) {
   }
   return url;
 }
+
+// Use fixed destinations and rebuild the query from known filters; never accept a return URL.
+export function matchDetailHref(id, filters, scope, currentHref) {
+  const url = new URL('partido.html', currentHref);
+  url.searchParams.set('id', String(id));
+  return 'partido.html' + withMatchListFilters(url.href, filters, scope).search;
+}
+
+export function matchListBackHref(currentHref, scope) {
+  const current = new URL(currentHref);
+  const url = new URL('partidos.html', current);
+  return 'partidos.html' + withMatchListFilters(url.href, readMatchListFilters(current.search), scope).search;
+}

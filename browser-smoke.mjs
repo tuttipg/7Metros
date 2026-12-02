@@ -259,19 +259,28 @@ async function runDemo(cdp) {
     document.querySelector('#match-count').textContent === '1 partido'`, 'El filtro debe actualizar el listado y conteo');
   assert.equal(await evaluate(cdp, `new URLSearchParams(location.search).get('estado')`), 'programados');
   assert.equal(await evaluate(cdp, `new URLSearchParams(location.search).get('rama')`), 'M');
-  await evaluate(cdp, `document.querySelector('.match-link[href="partido.html?id=42"]').click()`);
-  await waitForDemo(cdp, `location.pathname === '/partido.html' && location.search === '?id=42' &&
+  await evaluate(cdp, `document.querySelector('.match-link').click()`);
+  await waitForDemo(cdp, `location.pathname === '/partido.html' && new URLSearchParams(location.search).get('id') === '42' &&
+    new URLSearchParams(location.search).get('estado') === 'programados' &&
     document.querySelector('#match-detail')?.textContent.includes('VS')`, 'El botón móvil debe abrir la ficha programada');
   const matchHistory = await cdp.send('Page.getNavigationHistory');
   await cdp.send('Page.navigateToHistoryEntry', { entryId: matchHistory.entries[matchHistory.currentIndex - 1].id });
   await waitForDemo(cdp, `location.pathname === '/partidos.html' &&
     document.querySelector('#match-status')?.value === 'Programado' &&
     document.querySelectorAll('.match-row').length === 1`, 'Atrás debe recuperar el filtro aplicado');
-  await loadPage(cdp, '/partidos.html?estado=finalizados&club=1&orden=asc',
-    `document.querySelector('#match-status')?.value === 'Finalizado' &&
-      document.querySelector('#match-club')?.value === '1' &&
-      document.querySelector('#match-order')?.value === 'asc' &&
-      document.querySelectorAll('.match-row').length === 1`);
+  const listReady = `location.pathname === '/partidos.html' &&
+    new URLSearchParams(location.search).get('rama') === 'F' &&
+    document.querySelector('#match-status')?.value === 'Finalizado' &&
+    document.querySelector('#match-club')?.value === '1' &&
+    document.querySelector('#match-order')?.value === 'asc' &&
+    document.querySelectorAll('.match-row').length === 1`;
+  await loadPage(cdp, '/partidos.html?rama=F&estado=finalizados&club=1&orden=asc', listReady);
+  // Navigate directly to simulate opening the detail link in a new tab.
+  const detailPath = await evaluate(cdp, `document.querySelector('.match-link').getAttribute('href')`);
+  await loadPage(cdp, '/' + detailPath, `document.querySelector('.pro-match-score strong')?.textContent === '23–23'`);
+  assert.equal(await evaluate(cdp, `new URL(document.querySelector('#match-list-back').href).searchParams.has('id')`), false);
+  await evaluate(cdp, `document.querySelector('#match-list-back').click()`);
+  await waitForDemo(cdp, listReady, 'Volver a partidos debe recuperar estado, club y orden sin depender de Atrás');
   await loadPage(cdp, '/jugador.html?id=21', `document.querySelector('#player-detail')?.textContent.includes('Alex Demo')`);
   await loadPage(cdp, '/posiciones.html', `document.querySelector('#standings-body')?.textContent.includes('Club Demo')`);
   const prefix = `http://127.0.0.1:${PORT}/`;

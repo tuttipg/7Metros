@@ -8,7 +8,7 @@ import {
   safeHttpUrl, normalizeText, bySpanishName, plural
 } from './utils.js';
 import { clubBadge, icon, dataFreshnessLabel } from './ui.js';
-import { readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
+import { matchDetailHref, matchListBackHref, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
 
 function emptyState(title, text = '', action = '') {
   return `<div class="empty-state"><span class="empty-icon">${icon('info')}</span><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}${action}</div>`;
@@ -39,7 +39,7 @@ function playerStatsLabel(player) {
     : 'Estadísticas pendientes';
 }
 
-function matchCard(match) {
+function matchCard(match, listFilters) {
   const homeClub = getBaseClub(match.homeClubId) || { id: match.homeClubId, name: match.home, abbr: initials(match.home) };
   const awayClub = getBaseClub(match.awayClubId) || { id: match.awayClubId, name: match.away, abbr: initials(match.away) };
   const d = formatShortDate(match.date);
@@ -55,7 +55,7 @@ function matchCard(match) {
     <div class="match-team home">${clubBadge(homeClub, true)}<span>${esc(match.home)}</span></div>
     <div class="result">${middle}</div>
     <div class="match-team away"><span>${esc(match.away)}</span>${clubBadge(awayClub, true)}</div>
-    <a class="match-link" href="partido.html?id=${match.id}" aria-label="Ver detalle de ${esc(match.home)} contra ${esc(match.away)}">Detalle →</a>
+    <a class="match-link" href="${esc(matchDetailHref(match.id, listFilters, state.filters, location.href))}" aria-label="Ver detalle de ${esc(match.home)} contra ${esc(match.away)}">Detalle →</a>
   </article>`;
 }
 
@@ -356,7 +356,8 @@ function renderPartidos() {
   const dir = order?.value || 'desc';
   matches.sort((a,b) => dir === 'asc' ? `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`) : `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
   if (count) count.textContent = plural(matches.length, 'partido', 'partidos');
-  root.innerHTML = matches.map(matchCard).join('') || emptyState('No hay partidos', 'No encontramos encuentros con estos filtros.');
+  const listFilters = { status: statusValue, club: clubSelect?.value || '', order: dir };
+  root.innerHTML = matches.map(match => matchCard(match, listFilters)).join('') || emptyState('No hay partidos', 'No encontramos encuentros con estos filtros.');
 }
 
 function participationTable(rows, title, club) {
@@ -371,6 +372,8 @@ function participationTable(rows, title, club) {
 function renderMatchDetail() {
   const root = document.getElementById('match-detail');
   if (!root) return;
+  const back = document.getElementById('match-list-back');
+  if (back) back.href = matchListBackHref(location.href, state.filters);
   const id = routeEntityId();
   const match = id === null ? null : getMatch(id);
   if (!match) { root.innerHTML = emptyState('Partido no disponible', 'No encontramos este partido en la competencia seleccionada.'); return; }
