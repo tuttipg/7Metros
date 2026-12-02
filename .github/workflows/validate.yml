@@ -77,6 +77,7 @@ jobs:
           node --check mobile-menu-a11y-smoke.mjs
           node --check global-search-a11y-smoke.mjs
           node --check browser-smoke.mjs
+          node --check preview-demo.mjs
           node --check n8n/importer-core.mjs
           node --check n8n/importer-core-smoke.mjs
           node --check n8n/planilla-core.mjs
@@ -85,7 +86,7 @@ jobs:
           node --check n8n/community-api-core-smoke.mjs
 
       - name: Check Python syntax
-        run: python -m py_compile validate_site.py validate_backend_contract.py
+        run: python -m py_compile validate_site.py validate_backend_contract.py preview_safe.py preview-safe-smoke.py
 
       - name: Safe local preview HTTP smoke test
         run: python preview-safe-smoke.py
@@ -172,6 +173,9 @@ jobs:
 
       - name: Global search dialog accessibility smoke test
         run: node global-search-a11y-smoke.mjs
+
+      - name: Isolated Chrome mobile demo smoke test
+        run: node browser-smoke.mjs --demo
 
       - name: Real Chrome mobile smoke test
         run: node browser-smoke.mjs
