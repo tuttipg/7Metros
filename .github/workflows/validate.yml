@@ -162,6 +162,9 @@ jobs:
       - name: Verified match result smoke test
         run: node match-result-smoke.mjs
 
+      - name: Shareable match list filters smoke test
+        run: node match-list-query-smoke.mjs
+
       - name: Match freshness smoke test
         run: node match-freshness-smoke.mjs
 

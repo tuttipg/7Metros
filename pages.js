@@ -8,6 +8,7 @@ import {
   safeHttpUrl, normalizeText, bySpanishName, plural
 } from './utils.js';
 import { clubBadge, icon, dataFreshnessLabel } from './ui.js';
+import { readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
 
 function emptyState(title, text = '', action = '') {
   return `<div class="empty-state"><span class="empty-icon">${icon('info')}</span><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}${action}</div>`;
@@ -318,11 +319,37 @@ function renderPartidos() {
   const clubSelect = document.getElementById('match-club');
   const order = document.getElementById('match-order');
   const count = document.getElementById('match-count');
+  const initial = root.dataset.filtersBound ? null : readMatchListFilters(location.search);
+  const scopeBefore = root.dataset.scope;
+  const scopeNow = JSON.stringify([state.filters.rama, state.filters.categoria, state.filters.division]);
+  if (initial && status) status.value = initial.status;
+  if (initial && order) order.value = initial.order;
   if (clubSelect) {
-    const current = clubSelect.value;
+    const current = initial?.club ?? clubSelect.value;
     clubSelect.innerHTML = '<option value="">Todos los clubes</option>' + getClubs().slice().sort((a,b)=>bySpanishName(a.name,b.name)).map(c => `<option value="${c.id}" ${String(c.id) === current ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
   }
-  [[status, 'change'], [clubSelect, 'change'], [order, 'change']].forEach(([el, ev]) => { if (el && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener(ev, renderPartidos); } });
+  root.dataset.scope = scopeNow;
+  function syncMatchListUrl() {
+    const next = withMatchListFilters(location.href, {
+      status: status?.value || '', club: clubSelect?.value || '', order: order?.value || 'desc',
+    }, state.filters);
+    if (next.href === location.href) return;
+    try {
+      history.replaceState(history.state, '', next.pathname + next.search + next.hash);
+    } catch {
+      // Filters remain usable if the environment disallows history changes.
+    }
+  }
+  if (scopeBefore && scopeBefore !== scopeNow) syncMatchListUrl();
+  if (!root.dataset.filtersBound) {
+    root.dataset.filtersBound = '1';
+    for (const el of [status, clubSelect, order]) {
+      el?.addEventListener('change', () => {
+        syncMatchListUrl();
+        renderPartidos();
+      });
+    }
+  }
   const statusValue = status?.value || '';
   const clubId = Number(clubSelect?.value || 0);
   let matches = getMatches().filter(m => (!statusValue || m.status === statusValue) && (!clubId || m.homeClubId === clubId || m.awayClubId === clubId));
