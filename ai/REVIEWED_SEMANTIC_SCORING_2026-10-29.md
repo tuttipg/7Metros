@@ -43,3 +43,31 @@ eso no demuestra que la detección se ubique en la pelota real. Estos dos
 grupos permiten priorizar la revisión de clips sin ajustar umbrales sobre
 la misma muestra de evaluación. No se valida identidad ni se infiere la
 causa del error.
+
+## Preparar una evaluación fuera del piloto
+
+`validate_heldout_semantics.py` comprueba el manifiesto **antes** de calcular
+métricas. Un manifiesto vacío, de ejemplo, contiene:
+
+    {"schema":"sevenmetros.semantic-holdout-manifest/v1","clips":[]}
+
+Cada entrada de `clips` debe contener `gt` (ruta relativa al manifiesto del
+JSON `sevenmetros.semantic-gt/v1`) y `gt_sha256` (hash SHA-256 de esos bytes).
+Ejecutar desde la raíz:
+
+    PYTHONPATH=ai python ai/validate_heldout_semantics.py /ruta/al/manifest.json
+
+El preflight excluye automáticamente el video original del piloto
+Ferro–Luján. Pasar `--exclude-gt /ruta/al/gt.json` por cada fuente adicional
+usada para desarrollar o elegir parámetros, incluso si el GT no está
+confirmado. Es responsabilidad del equipo inventariar todas esas fuentes.
+El verificador compara los hashes de origen declarados; no lee los videos
+originales ni puede detectar copias recodificadas con otro hash.
+
+El mínimo de preparación es tres videos fuente distintos, con un clip
+revisado por video, al menos un caso confirmado de cada tipo de cambio de
+control, cuadros de control y pelota libre, y una ventana confirmada sin
+eventos. El mínimo comprueba cobertura del protocolo, no tamaño de muestra
+para afirmar precisión general. `READY_FOR_SCORING` no aprueba el modelo:
+todavía hay que congelar parámetros, generar predicciones y puntuar. El
+manifiesto vacío y el piloto por sí solos quedan `BLOCKED` (salida 1).
