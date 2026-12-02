@@ -1,0 +1,42 @@
+# Auditoría offline de escudos
+
+Este comando responde **qué escudos faltan y cuáles tienen un fallo de carga observado**. No descarga imágenes, no consulta ni actualiza Supabase y no propone reemplazos. El frontend conserva su fallback de iniciales.
+
+```sh
+node club-logo-audit.mjs clubes.json > estado-escudos.json
+node club-logo-audit.mjs clubes.json observaciones.json > estado-escudos.json
+node club-logo-audit-smoke.mjs
+```
+
+`clubes.json` es un array de filas del alcance a auditar. Ejemplo ilustrativo:
+
+```json
+[
+  {"id":42,"nombre":"Club de ejemplo","logo_url":"https://example.test/club.svg"},
+  {"id":43,"nombre":"Otro club","logo_url":null}
+]
+```
+
+`observaciones.json` es opcional. Registrá una observación real en el navegador sobre el `<img>` del escudo (no sobre el texto de iniciales), con ID de club y URL exacta configurada:
+
+```json
+[
+  {
+    "club_id":42,
+    "logo_url":"https://example.test/club.svg",
+    "outcome":"load_error",
+    "observed_at":"2026-12-02T17:00:00.000Z",
+    "evidence_ref":"chrome-20261202-club42"
+  }
+]
+```
+
+Usá `loaded` cuando el navegador haya pintado la imagen y `load_error` cuando haya evidencia de fallo, no cuando aún esté cargando, fuera de pantalla o cuando se testeó en una vista offline. Guardá la evidencia (captura o registro de consola) fuera del reporte con esa referencia. Un HTTP 200 suelto no es prueba de renderizado ni de procedencia oficial.
+
+- `missing`: no hay URL. `invalid_url`: no es una URL web aceptada por el informe. `http_url`: clasificada por separado para revisar transporte; no afirma que el escudo esté roto.
+- `not_observed`: HTTPS sintácticamente válido sin una observación que coincida con la URL actual. `observed_load_error` y `observed_loaded` indican el resultado de las observaciones aportadas.
+- `conflicting_observations`: hay carga y fallo observados para el mismo URL; volver a medir y documentar el contexto antes de decidir. Las fechas no convierten una observación en verificación oficial.
+- Los clubes fuera del export y las evidencias de URLs antiguas se contabilizan por separado, sin reasignar resultados. El reporte no vuelve a imprimir URLs ni parámetros: muestra host y hash SHA-256 del valor configurado (sin espacios de borde). El ID permite buscar la URL en el export original.
+- La selección de un posible reemplazo oficial, verificación de procedencia y revisión antes de una escritura pertenecen al flujo FEMEBAL SAFE/DRY RUN, no a este informe.
+
+Los resultados describen **el export y las observaciones suministradas**, no la base en vivo.
