@@ -6,6 +6,8 @@ Este comando responde **qué escudos faltan y cuáles tienen un fallo de carga o
 node club-logo-audit.mjs clubes.json > estado-escudos.json
 node club-logo-audit.mjs clubes.json observaciones.json > estado-escudos.json
 node club-logo-audit-smoke.mjs
+node club-logo-audit-html.mjs estado-escudos.json > estado-escudos.html
+node club-logo-audit-html-smoke.mjs
 ```
 
 `clubes.json` es un array de filas del alcance a auditar. Ejemplo ilustrativo:
@@ -42,3 +44,5 @@ Usá `loaded` cuando el navegador haya pintado la imagen y `load_error` cuando h
 Los resultados describen **el export y las observaciones suministradas**, no la base en vivo.
 
 Para ejemplos y límites de procedencia antes de proponer reemplazos, ver el [piloto de fuentes públicas](club-logo-source-pilot-2026-12-02.md).
+
+Abrí `estado-escudos.html` como archivo local para revisar o imprimir. Agrupa los clubes por próxima acción sugerida, conserva las referencias y fechas de las observaciones y no contiene enlaces activos, imágenes ni dependencias de red. No sustituye la validación de procedencia o permisos antes de incorporar un escudo.
