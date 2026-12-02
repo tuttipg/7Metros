@@ -25,3 +25,5 @@ El HTML de la consulta directa al TournamentTracker requiere JavaScript y no mue
 La [muestra JSON](../n8n/fixtures/femebal-clausura-fecha-15-primera-femenina-public-score-observations.json) sirve para el [cotejo local](./femebal-fixture-score-review.md). Se entrega con `fixtures: []` porque no hay un export local de 7Metros usado en esta verificación. Ejecutarla así devuelve 8 `no_exact_match` por falta de filas locales, no por una discrepancia observada. **Ninguna fila es importable.** No se cambió ninguna base ni se importó ningún marcador.
 
 **Verificación posterior con el sitio renderizado:** la interfaz pública sí expone «Ver planilla» por fila. Hay [dos planillas verificadas con encabezado, marcador y hash](./femebal-clausura-2026-fecha-15-planillas-publicas.md). La evidencia sigue sin un ID oficial inequívoco de partido.
+
+**Cotejo posterior con el calendario público de 7Metros:** [la temporada consultada no contiene filas del 21/11](./femebal-clausura-2026-fecha-15-cobertura-7metros.md). Primero falta completar el calendario; sigue sin haber filas elegibles para importar marcadores.
