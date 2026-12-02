@@ -37,3 +37,5 @@ Observaciones con el mismo marcador y misma URL no multiplican la evidencia. Los
 Como punto de partida, [la muestra estructurada de fecha 13](../n8n/fixtures/femebal-clausura-fecha-13-public-score-observations.json) ya contiene las tres observaciones de la fuente pública. Tiene `fixtures: []`: una ejecución sin completar un export local producirá tres `no_exact_match`, lo cual **no dice nada sobre el fixture real**. Para el cotejo, completar `fixtures` en una copia local, conservar los nombres y la localía, y no subir al repositorio un export con datos privados.
 
 Si ya disponés del JSON local en formato `equipos` y `partidos`, el [adaptador de fixture nativo](./femebal-native-fixture-review.md) hace la unión y el cotejo en un paso sin red.
+
+También hay [ocho observaciones de la fecha 15 de Primera División Femenina](./femebal-clausura-2026-fecha-15-primera-femenina-evidencia-publica.md), corroboradas contra la programación pública, en un archivo separado y sin IDs de partido.
