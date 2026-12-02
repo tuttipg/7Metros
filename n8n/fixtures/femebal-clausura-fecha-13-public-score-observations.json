@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "dataKind": "local_export",
+  "fixtures": [],
+  "observations": [
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-04",
+      "home": "S.A.G.A.B.",
+      "away": "S.A.G. Villa Ballester",
+      "score": {
+        "home": 28,
+        "away": 28
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3RkflE%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Colegio Ward",
+      "away": "A.A. Argentinos Juniors",
+      "score": {
+        "home": 28,
+        "away": 30
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3RkflE%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Municipalidad de Vicente López",
+      "away": "Ferro Carril Oeste",
+      "score": {
+        "home": 27,
+        "away": 30
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3RkflE%3D"
+    }
+  ]
+}

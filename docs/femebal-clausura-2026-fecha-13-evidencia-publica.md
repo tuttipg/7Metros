@@ -16,3 +16,5 @@ Relevado: 2026-12-02. Alcance: una muestra de tres filas de la fecha 13 del Torn
 - En la evidencia revisada no constan `matchId`, `teamId`, `matchSheetId` ni enlaces individuales de planilla. El token opaco de la página identifica la vista publicada, no un partido: no se decodifica ni se usa como ID.
 - **No usar estos pares de nombres y fechas para atribuir marcadores automáticamente a las filas internas.** Los tres quedan solo para revisión y sin autorizar importación. El lote CLI requiere un cruce explícito de IDs internos y oficiales para proponer un cambio, y no escribe en la base.
 - No se consultaron rutas protegidas ni se descargaron planillas. No se afirman cobertura completa de la fecha ni estado actual de toda la temporada.
+
+Para cotejar estas tres observaciones con un fixture exportado localmente, ver [cotejo local de marcadores](./femebal-fixture-score-review.md). No cambia el estado de revisión ni habilita importarlas.

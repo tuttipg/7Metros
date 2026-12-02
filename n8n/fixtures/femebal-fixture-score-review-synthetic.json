@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "dataKind": "synthetic",
+  "fixtures": [
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Naranja",
+      "away": "Club Índigo",
+      "localRef": "fixture-example-1"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Cobre B",
+      "away": "Club Verde",
+      "localRef": "fixture-example-2"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Cobre B",
+      "away": "Club Verde",
+      "localRef": "fixture-example-3"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-femenino",
+      "date": "2026-11-05",
+      "home": "Club Rojo",
+      "away": "Club Gris",
+      "localRef": "fixture-example-4"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Oro",
+      "away": "Club Violeta",
+      "localRef": "fixture-example-5"
+    }
+  ],
+  "observations": [
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "  CLUB   NARANJA  ",
+      "away": "Club Índigo",
+      "score": {
+        "home": 19,
+        "away": 17
+      },
+      "sourceUrl": "https://example.invalid/tournament-tracker/same-score"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Naranja",
+      "away": "Club Índigo",
+      "score": {
+        "home": 19,
+        "away": 17
+      },
+      "sourceUrl": "https://example.invalid/tournament-tracker/same-score"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Cobre B",
+      "away": "Club Verde",
+      "score": {
+        "home": 20,
+        "away": 18
+      },
+      "sourceUrl": "https://example.invalid/tournament-tracker/same-teams"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Rojo",
+      "away": "Club Gris",
+      "score": {
+        "home": 21,
+        "away": 21
+      },
+      "sourceUrl": "https://example.invalid/tournament-tracker/different-context"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Oro",
+      "away": "Club Violeta",
+      "score": {
+        "home": 22,
+        "away": 19
+      },
+      "sourceUrl": "https://example.invalid/tournament-tracker/score-a"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Oro",
+      "away": "Club Violeta",
+      "score": {
+        "home": 20,
+        "away": 19
+      },
+      "sourceUrl": "https://example.invalid/tournament-tracker/score-b"
+    }
+  ]
+}
