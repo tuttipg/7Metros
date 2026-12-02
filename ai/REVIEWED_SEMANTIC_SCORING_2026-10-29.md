@@ -108,3 +108,24 @@ el preflight lo sigue excluyendo aunque su anotación esté confirmada.
 
 Para seleccionar archivos y comprobar los permisos antes de anotar, ver
 [Fuentes candidatas para GT semántico independiente](SEMANTIC_HOLDOUT_SOURCES.md).
+
+### Opción local: editar el borrador en una planilla (CSV)
+
+Conservar el JSON original sin editar para que la planilla quede vinculada
+a ese clip. Los comandos no abren la red ni el video:
+
+    PYTHONPATH=ai python ai/edit_semantic_annotation_csv.py export evaluacion/clip.json --output evaluacion/clip.csv
+
+En la planilla, completar las columnas de pelota, posesión y poseedor según
+la guía arriba. En `control_change` escribir `none` cuando ya se verificó
+que el cuadro no contiene un cambio, o el tipo de cambio en el primer cuadro
+donde se establece control. Un campo vacío no equivale a ausencia de evento.
+No alterar `frame_index`, el orden, ni `draft_key`.
+Guardar en formato CSV UTF-8 (se acepta coma o punto y coma) y volver a JSON:
+
+    PYTHONPATH=ai python ai/edit_semantic_annotation_csv.py import evaluacion/clip.json evaluacion/clip.csv --output evaluacion/clip-revisado.json
+
+El resultado sigue `HUMAN_REVIEW_PENDING`: la persona confirma el archivo
+tras revisarlo y recién entonces usa `prepare_semantic_annotation.py check`.
+Para corregir antes de confirmar, editar el CSV y repetir la importación con
+un nombre de salida nuevo. Ningún comando sobrescribe archivos.
