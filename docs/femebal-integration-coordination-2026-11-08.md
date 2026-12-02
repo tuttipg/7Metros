@@ -305,3 +305,5 @@ El fixture usa IDs y URLs ficticios (`.invalid`). Devuelve una propuesta de marc
 - Cada escudo tiene `internalClub`, `idMap` y `finding`. Usar el formato del fixture e incluir la validación del asset producida por el frente Clubes.
 - Se exige una sola fila por ID interno y por ID oficial en cada grupo de un lote. Ante alternativas de marcador/escudo para un registro, resolverlas fuera del CLI y conservar la procedencia. No elige ganador por orden ni oculta conflictos mediante deduplicación.
 - El informe incluye el SHA-256 de los bytes de entrada para reproducir la revisión, las acciones por fila y sus evidencias. El SHA no autentica el origen; el programa **no verifica de manera independiente** las fuentes, los marcadores ni la renderización de los escudos. Los campos `dry_run` y `write_enabled` identifican un informe sin capacidad de escritura.
+
+Evidencia pública disponible para revisión (sin cruce de IDs): [muestra de la fecha 13 de Liga de Honor Caballeros](./femebal-clausura-2026-fecha-13-evidencia-publica.md).
