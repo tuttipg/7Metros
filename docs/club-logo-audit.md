@@ -40,3 +40,5 @@ Usá `loaded` cuando el navegador haya pintado la imagen y `load_error` cuando h
 - La selección de un posible reemplazo oficial, verificación de procedencia y revisión antes de una escritura pertenecen al flujo FEMEBAL SAFE/DRY RUN, no a este informe.
 
 Los resultados describen **el export y las observaciones suministradas**, no la base en vivo.
+
+Para ejemplos y límites de procedencia antes de proponer reemplazos, ver el [piloto de fuentes públicas](club-logo-source-pilot-2026-12-02.md).
