@@ -50,6 +50,33 @@ class PreviewSafetyTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertIn("connect-src 'none'", asset_headers['Content-Security-Policy'])
 
+    def test_demo_uses_only_synthetic_reads_without_changing_normal_assets(self):
+        from unittest.mock import patch
+
+        status, normal_bootstrap, _ = self.request('/script.js')
+        self.assertEqual(status, 200)
+        self.assertIn(b"import('./api.js')", normal_bootstrap)
+        self.assertEqual(self.request('/preview-demo.mjs')[0], 404)
+        with patch('preview_safe.DEMO', True):
+            status, home, headers = self.request('/')
+            self.assertEqual(status, 200)
+            self.assertIn(b'data-preview-mode="demo"', home)
+            self.assertIn(b'resultados ficticios', home)
+            self.assertNotIn(b'rel="preconnect"', home)
+            self.assertIn("connect-src 'none'", headers['Content-Security-Policy'])
+            status, bootstrap, _ = self.request('/script.js?v=fixture')
+            self.assertEqual(status, 200)
+            self.assertIn(b"import('./preview-demo.mjs')", bootstrap)
+            self.assertNotIn(b'.supabase.co', bootstrap)
+            self.assertNotIn(b'sb_publishable_', bootstrap)
+            status, store, _ = self.request('/store.js')
+            self.assertEqual(status, 200)
+            self.assertIn(b"from './preview-demo.mjs'", store)
+            status, demo, _ = self.request('/preview-demo.mjs')
+            self.assertEqual(status, 200)
+            self.assertIn(b'Club Demo Horizonte', demo)
+        self.assertEqual(self.request('/script.js')[1], normal_bootstrap)
+
     def test_internal_files_and_directories_are_unavailable(self):
         for path in (
             "/.git/config", "/.github/workflows/validate.yml",

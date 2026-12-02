@@ -24,6 +24,12 @@ En el HEAD de referencia, `script.js` asigna `window.SEVEN_METROS_CONFIG = Objec
 
 En el HEAD que incorpora este cambio, ejecutar `python preview_safe.py --offline` en la computadora, conectar Android por USB, ejecutar `adb reverse tcp:8765 tcp:8765` y abrir `http://127.0.0.1:8765/` en Chrome Android. La respuesta HTML elimina enlaces `preconnect` y muestra una banda visible de **vista aislada sin datos en vivo**. La cabecera CSP usa `connect-src 'none'` para bloquear peticiones de datos desde la página. No se modifican archivos de producción ni el backend. Usar este modo para revisar inicio, menú, rutas y responsive; las búsquedas/fichas con datos y la verificación de marcadores requieren fixtures o una modalidad de datos expresamente aprobada. No interpretar errores de carga de datos en modo offline como regresiones de producción. No es un deploy remoto ni sustituye una prueba Android física o una auditoría de red en el navegador.
 
+## Demo local con datos ficticios
+
+Ejecutar `python preview_safe.py --demo` y abrir `http://127.0.0.1:8765/` en la computadora. Para Chrome Android físico se puede usar el mismo túnel USB de abajo. Un aviso en cada página identifica la demo. Los dos clubes, jugadores, posiciones y marcadores son inventados; no sirven para comprobar la base oficial.
+
+La vista permite recorrer inicio, búsqueda, clubes, jugadores, partidos y posiciones. En el calendario ficticio hay partidos con marcador y programados sin marcador. El servidor de vista previa reemplaza en memoria la entrada al proveedor de datos, elimina la configuración de Supabase del bootstrap servido y bloquea las conexiones de datos desde el navegador. El sitio normal y `--offline` conservan sus comportamientos; no se despliega ni se escribe nada.
+
 ## Pruebas manuales — Chrome Android (anotar OK / falla, URL, dispositivo y fecha)
 
 1. **Inicio:** abrir la URL en una pestaña de incógnito, comprobar que se ve la portada y que no queda en pantalla de carga/error.
