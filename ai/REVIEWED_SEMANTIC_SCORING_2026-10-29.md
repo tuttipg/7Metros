@@ -105,3 +105,6 @@ ruta absoluta en el manifiesto.
 
 El ejemplo ilustra los índices, **no** inscribe el piloto ya usado;
 el preflight lo sigue excluyendo aunque su anotación esté confirmada.
+
+Para seleccionar archivos y comprobar los permisos antes de anotar, ver
+[Fuentes candidatas para GT semántico independiente](SEMANTIC_HOLDOUT_SOURCES.md).
