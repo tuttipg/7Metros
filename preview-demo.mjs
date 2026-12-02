@@ -34,13 +34,15 @@ export async function loadPublicDataset(season) {
     { id: 42, local_equipo_id: 12, visitante_equipo_id: 11, fecha: dayOffset(7), hora: '18:30', jornada: 2, estado: 'programado', goles_local: null, goles_visitante: null },
     { id: 43, local_equipo_id: 13, visitante_equipo_id: 14, fecha: dayOffset(-5), hora: '20:30', jornada: 1, estado: 'finalizado', goles_local: 23, goles_visitante: 23 },
     { id: 44, local_equipo_id: 14, visitante_equipo_id: 13, fecha: dayOffset(8), hora: '21:00', jornada: 2, estado: 'programado', goles_local: null, goles_visitante: null },
+    { id: 45, local_equipo_id: 13, visitante_equipo_id: 14, fecha: dayOffset(-2), hora: '19:30', jornada: 3, estado: 'programado', goles_local: null, goles_visitante: null },
+    { id: 46, local_equipo_id: 14, visitante_equipo_id: 13, fecha: dayOffset(-1), jornada: 4, estado: 'finalizado', goles_local: null, goles_visitante: null },
   ].map(match => ({ ...match, temporada_id: season }));
   const participaciones = planteles.map((player, i) => ({
     id: i + 51, jugador_id: player.jugador_id, equipo_id: player.equipo_id,
     partido_id: i < 2 ? 41 : 43, goles: i + 1,
   }));
   return { clubes, equipos, jugadores, planteles, partidos, participaciones,
-    globalSummary: { clubs: 2, players: 4, matches: 4, finished: 2, goals: 97, avgGoals: 48.5 } };
+    globalSummary: { clubs: 2, players: 4, matches: 6, finished: 2, goals: 97, avgGoals: 48.5 } };
 }
 
 export async function loadGlobalSummaryFast() {

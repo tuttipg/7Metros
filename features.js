@@ -7,6 +7,7 @@ import {
   esc, initials, formatDateISO, formatShortDate, localISODate, metric,
   normalizeText, bySpanishName, plural, safeHttpUrl
 } from './utils.js';
+import { matchUiStatus } from './match-freshness-core.mjs';
 import { clubBadge, icon } from './ui.js';
 
 const CATEGORY_ORDER = ['infantiles', 'menores', 'cadetes', 'juveniles', 'juniors', 'mayores'];
@@ -346,6 +347,7 @@ function renderMatchProfile() {
   const video = safeHttpUrl(match.videoUrl);
   const programacion = safeHttpUrl(match.raw?.programacion_pdf_url || match.raw?.programacion_url);
   const competition = homeTeam || awayTeam;
+  const status = matchUiStatus(match, localISODate());
 
   const header = document.querySelector('.page-header h1');
   const sub = document.querySelector('.page-header p');
@@ -363,7 +365,7 @@ function renderMatchProfile() {
     <section class="card pro-match-hero">
       <div class="pro-match-context"><span>${competition ? `${categoryLabel(competition.categoria)} · ${esc(competition.division)} · ${branchLabel(competition.rama)}` : 'Competencia FEMEBAL'}</span><b>${esc(match.roundLabel)}</b><small>${formatDateISO(match.date)}${match.time ? ` · ${esc(match.time)}` : ''}</small></div>
       <div class="pro-match-team home">${clubBadge(homeClub)}<a href="${clubHref(homeRow)}">${esc(homeName)}</a>${homeTeam && teamCode(homeTeam) !== 'A' ? `<span class="team-code">${esc(teamCode(homeTeam))}</span>` : ''}</div>
-      <div class="pro-match-score"><strong>${match.status === 'Finalizado' ? `${match.homeScore}<i>–</i>${match.awayScore}` : 'VS'}</strong><span class="status-pill ${match.status === 'Finalizado' ? '' : 'gold'}" data-match-status data-status="${match.status}">${esc(match.status === 'Finalizado' ? 'FINALIZADO' : 'RESULTADO PENDIENTE')}</span></div>
+      <div class="pro-match-score"><strong>${match.status === 'Finalizado' ? `${match.homeScore}<i>–</i>${match.awayScore}` : 'VS'}</strong><span class="status-pill ${match.status === 'Finalizado' ? '' : 'gold'}" data-match-status data-status="${match.status}">${esc(status.label.toUpperCase())}</span></div>
       <div class="pro-match-team away">${clubBadge(awayClub)}<a href="${clubHref(awayRow)}">${esc(awayName)}</a>${awayTeam && teamCode(awayTeam) !== 'A' ? `<span class="team-code">${esc(teamCode(awayTeam))}</span>` : ''}</div>
     </section>
     <section class="source-grid">${sources}</section>

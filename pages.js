@@ -8,6 +8,7 @@ import {
   safeHttpUrl, normalizeText, bySpanishName, plural
 } from './utils.js';
 import { clubBadge, icon, dataFreshnessLabel } from './ui.js';
+import { matchUiStatus } from './match-freshness-core.mjs';
 import { matchDetailHref, matchListBackHref, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
 
 function emptyState(title, text = '', action = '') {
@@ -39,17 +40,17 @@ function playerStatsLabel(player) {
     : 'Estadísticas pendientes';
 }
 
-function matchCard(match, listFilters) {
+function matchCard(match, listFilters, today) {
   const homeClub = getBaseClub(match.homeClubId) || { id: match.homeClubId, name: match.home, abbr: initials(match.home) };
   const awayClub = getBaseClub(match.awayClubId) || { id: match.awayClubId, name: match.away, abbr: initials(match.away) };
   const d = formatShortDate(match.date);
-  const isFinal = match.status === 'Finalizado';
-  const middle = isFinal
+  const status = matchUiStatus(match, today);
+  const middle = status.code === 'final'
     ? `<strong>${match.homeScore}<span>–</span>${match.awayScore}</strong><small>FINAL</small>`
-    : `<strong class="vs">VS</strong><small>${esc(match.status)}</small>${match.status === 'Programado'
+    : `<strong class="vs">VS</strong><small>${esc(status.label)}</small>${status.code === 'scheduled'
       ? `<span class="match-time">${esc(match.time || 'Horario a confirmar')}</span>` : ''}`;
 
-  return `<article class="card match-row">
+  return `<article class="card match-row"${status.code === 'result-pending' ? ' data-result-pending="true"' : ''}>
     <div class="match-date-box"><span>${d.day}</span><small>${d.month}</small></div>
     <div class="match-meta"><b>${esc(match.roundLabel)}</b><small>${formatDateISO(match.date)}</small></div>
     <div class="match-team home">${clubBadge(homeClub, true)}<span>${esc(match.home)}</span></div>
@@ -357,7 +358,8 @@ function renderPartidos() {
   matches.sort((a,b) => dir === 'asc' ? `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`) : `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
   if (count) count.textContent = plural(matches.length, 'partido', 'partidos');
   const listFilters = { status: statusValue, club: clubSelect?.value || '', order: dir };
-  root.innerHTML = matches.map(match => matchCard(match, listFilters)).join('') || emptyState('No hay partidos', 'No encontramos encuentros con estos filtros.');
+  const today = localISODate();
+  root.innerHTML = matches.map(match => matchCard(match, listFilters, today)).join('') || emptyState('No hay partidos', 'No encontramos encuentros con estos filtros.');
 }
 
 function participationTable(rows, title, club) {
@@ -381,6 +383,7 @@ function renderMatchDetail() {
   const away = getBaseClub(match.awayClubId) || { id: match.awayClubId, name: match.away, abbr: initials(match.away) };
   const homeRows = getMatchParticipations(match.id, match.homeTeamId);
   const awayRows = getMatchParticipations(match.id, match.awayTeamId);
+  const status = matchUiStatus(match, localISODate());
   const planilla = safeHttpUrl(match.planillaUrl);
   const video = safeHttpUrl(match.videoUrl);
   const header = document.querySelector('.page-header h1');
@@ -398,7 +401,7 @@ function renderMatchDetail() {
     <section class="card match-hero">
       <div class="match-hero-meta"><span>${esc(match.roundLabel)}</span><b>${formatDateISO(match.date)}</b><small>${esc(match.time || 'Horario no informado')}</small></div>
       <div class="match-hero-team home">${clubBadge(home)}<a href="club.html?id=${home.id}">${esc(match.home)}</a></div>
-      <div class="match-hero-score"><strong>${match.status === 'Finalizado' ? `${match.homeScore}<i>–</i>${match.awayScore}` : '<span class="vs">VS</span>'}</strong><span class="status-pill ${match.status === 'Finalizado' ? '' : 'gold'}">${esc(match.status.toUpperCase())}</span></div>
+      <div class="match-hero-score"><strong>${match.status === 'Finalizado' ? `${match.homeScore}<i>–</i>${match.awayScore}` : '<span class="vs">VS</span>'}</strong><span class="status-pill ${match.status === 'Finalizado' ? '' : 'gold'}">${esc(status.label.toUpperCase())}</span></div>
       <div class="match-hero-team away">${clubBadge(away)}<a href="club.html?id=${away.id}">${esc(match.away)}</a></div>
     </section>
     ${(sourceActions || match.notes) ? `<section class="match-source-row">${sourceActions}<div class="source-note"><span>${icon('info')}</span><p>${match.notes ? esc(match.notes) : 'Las fuentes vinculadas permiten volver al documento o video original del partido.'}</p></div></section>` : ''}

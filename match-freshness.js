@@ -19,15 +19,7 @@ function pendingIds(today) {
     .map(match => Number(match.id)));
 }
 
-function decorateMatchCard(anchor, pending) {
-  const row = anchor.closest('.match-row');
-  if (row) {
-    const label = row.querySelector('.result small');
-    if (label) label.textContent = 'RESULTADO PENDIENTE';
-    row.dataset.resultPending = 'true';
-    return;
-  }
-
+function decorateMatchCard(anchor) {
   const compact = anchor.closest('.compact-match');
   if (compact) {
     const score = compact.querySelector('strong');
@@ -56,7 +48,7 @@ export function enhanceMatchFreshness() {
 
   document.querySelectorAll('a[href*="partido.html?id="]').forEach(anchor => {
     const id = matchIdFromHref(anchor.getAttribute('href'));
-    if (id && pending.has(id)) decorateMatchCard(anchor, pending);
+    if (id && pending.has(id)) decorateMatchCard(anchor);
   });
 
   const detail = document.getElementById('match-detail');
