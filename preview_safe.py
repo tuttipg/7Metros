@@ -11,6 +11,7 @@ ALLOWED = {'.html', '.css', '.js', '.mjs', '.svg', '.png', '.jpg', '.jpeg', '.we
 OFFLINE = False
 DEMO = False
 DEMO_MODULE = 'preview-demo.mjs'
+DEMO_ASSETS = {DEMO_MODULE, 'preview-club-demo.svg'}
 MODE_BANNER = {
     'offline': 'Vista aislada sin datos en vivo: navegación y diseño solamente.',
     'demo': 'Modo demo: clubes, jugadores y resultados ficticios. Sin conexión a producción.',
@@ -87,7 +88,7 @@ class Handler(SimpleHTTPRequestHandler):
             return str(ROOT / '__denied__')
         target = ROOT / name[1:]
         # Resolve links before checking containment to avoid serving files outside ROOT.
-        if (target.name == DEMO_MODULE and not DEMO) or not target.resolve().is_relative_to(ROOT) or target.suffix.lower() not in ALLOWED or not target.is_file():
+        if (target.name in DEMO_ASSETS and not DEMO) or not target.resolve().is_relative_to(ROOT) or target.suffix.lower() not in ALLOWED or not target.is_file():
             return str(ROOT / '__denied__')
         return str(target)
 

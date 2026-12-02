@@ -22,8 +22,9 @@ assertEqual(safeHttpUrl(''), null, 'rechaza vacío');
 const uiSource = fs.readFileSync(new URL('./ui.js', import.meta.url), 'utf8');
 const identityCss = fs.readFileSync(new URL('./identity.css', import.meta.url), 'utf8');
 if (!/referrerpolicy="no-referrer"/.test(uiSource)) throw new Error('los escudos remotos deben evitar referrer hotlinking');
-if (!/onload="this\.classList\.add\('is-loaded'\)"/.test(uiSource)) throw new Error('el fallback sólo debe ocultarse tras carga real');
-if (!/:has\(>img\.is-loaded\)>span/.test(identityCss)) throw new Error('CSS debe conservar iniciales hasta carga exitosa');
+if (/on(?:load|error)="/.test(uiSource)) throw new Error('no usar handlers inline en escudos');
+if (!/addEventListener\('load', resolveLogo, true\)/.test(uiSource) || !/img\.naturalWidth > 0/.test(uiSource)) throw new Error('el fallback sólo debe ocultarse tras carga real');
+if (!/\.has-club-logo>span/.test(identityCss)) throw new Error('CSS debe conservar iniciales hasta carga exitosa');
 if (!/img:not\(\.is-loaded\)/.test(identityCss)) throw new Error('una imagen remota no cargada no debe dejar un hueco visual');
 
 console.log('URL safety + club logo fallback smoke test OK');

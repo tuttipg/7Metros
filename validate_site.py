@@ -151,7 +151,7 @@ if identity_path.exists():
         errors.append('identity.css: shields are still forced into rounded containers')
     if 'object-fit:contain!important' not in identity:
         errors.append('identity.css: shield normalization is missing')
-    if ':has(>img.is-loaded)>span' not in identity or 'visibility:hidden' not in identity:
+    if '.has-club-logo>span' not in identity or 'visibility:hidden' not in identity:
         errors.append('identity.css: fallback initials must hide only after a crest loads successfully')
     if 'img:not(.is-loaded)' not in identity:
         errors.append('identity.css: unloaded/failed crest images must not cover fallback initials')

@@ -26,8 +26,8 @@
 }
 
 /* Cuando existe un escudo real, las iniciales quedan ocultas. Si la imagen
-   falla, el onerror de clubBadge() elimina el <img> y el fallback reaparece. */
-.club-badge:has(>img.is-loaded)>span,.mini-badge:has(>img.is-loaded)>span{
+   falla, el listener elimina el <img> y deja visibles las iniciales. */
+.club-badge.has-club-logo>span,.mini-badge.has-club-logo>span{
   visibility:hidden;
 }
 

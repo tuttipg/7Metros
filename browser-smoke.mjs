@@ -296,9 +296,20 @@ async function runDemo(cdp) {
   await loadPage(cdp, '/partido.html?id=46&rama=F',
     `document.querySelector('[data-match-status]')?.textContent === 'SIN RESULTADO' &&
       document.querySelector('.pro-match-score strong')?.textContent === 'VS'`);
+  await loadPage(cdp, '/clubes.html?rama=F', `(() => {
+    const badges = [...document.querySelectorAll('.club-card .club-badge')];
+    const valid = badges.find(b => b.querySelector('span')?.textContent === 'HZ');
+    const missing = badges.find(b => b.querySelector('span')?.textContent === 'RC');
+    return valid?.querySelector('img.is-loaded')?.naturalWidth > 0 &&
+      getComputedStyle(valid.querySelector('span')).visibility === 'hidden' &&
+      Boolean(missing) && !missing.querySelector('img') &&
+      getComputedStyle(missing.querySelector('span')).visibility === 'visible';
+  })()`);
   await loadPage(cdp, '/jugador.html?id=21', `document.querySelector('#player-detail')?.textContent.includes('Alex Demo')`);
   await loadPage(cdp, '/posiciones.html', `document.querySelector('#standings-body')?.textContent.includes('Club Demo')`);
   const prefix = `http://127.0.0.1:${PORT}/`;
+  assert.ok(cdp.requests.includes(prefix + 'preview-club-demo.svg'), 'El escudo ficticio válido se comprobó en Chrome');
+  assert.ok(cdp.requests.includes(prefix + 'preview-missing-club-demo.svg'), 'El fallback debe cubrir una solicitud de imagen fallida');
   assert.ok(cdp.requests.some(url => url === prefix + 'preview-demo.mjs'), 'Debe utilizar el proveedor ficticio');
   assert.deepEqual(cdp.requests.filter(url => !url.startsWith(prefix)), [], 'No debe salir tráfico de la demo');
   assert.deepEqual(cdp.exceptions, []);

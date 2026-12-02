@@ -10,8 +10,8 @@ function dayOffset(days) {
 export async function loadPublicDataset(season) {
   if (season !== 3) throw new Error('La demo solo contiene una temporada ficticia.');
   const clubes = [
-    { id: 1, nombre: 'Club Demo Horizonte', abreviatura: 'HZ', ciudad: 'Ciudad Demo' },
-    { id: 2, nombre: 'Club Demo Río Claro', abreviatura: 'RC', ciudad: 'Ciudad Demo' },
+    { id: 1, nombre: 'Club Demo Horizonte', abreviatura: 'HZ', ciudad: 'Ciudad Demo', logo_url: new URL('./preview-club-demo.svg', import.meta.url).href },
+    { id: 2, nombre: 'Club Demo Río Claro', abreviatura: 'RC', ciudad: 'Ciudad Demo', logo_url: new URL('./preview-missing-club-demo.svg', import.meta.url).href },
   ];
   const equipos = [
     { id: 11, club_id: 1, rama: 'M', division: 'LHC Hipotecario Seguros' },
