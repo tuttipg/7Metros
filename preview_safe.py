@@ -33,7 +33,7 @@ class Handler(SimpleHTTPRequestHandler):
         name = unquote(urlsplit(path).path)
         if name == '/':
             name = '/index.html'
-        if name.count('/') != 1 or '\' in name or name[1:].startswith('.'):
+        if name.count('/') != 1 or '\\' in name or name[1:].startswith('.'):
             return str(ROOT / '__denied__')
         target = ROOT / name[1:]
         # Resolve links before checking containment to avoid serving files outside ROOT.
