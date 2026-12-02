@@ -284,3 +284,24 @@ Orden recomendado:
 5. recién después ampliar el DRY RUN.
 
 No escribir en Supabase hasta que esos casos pequeños cierren y exista aprobación explícita.
+
+## Ejecutar el lote local sin red (CLI)
+
+`n8n/femebal-sync-preview-cli.mjs` conecta el contrato de coordinación con los validadores que ya existen. No consulta las URLs, no descarga escudos ni planillas y no lee ni escribe Supabase. Solo lee el JSON indicado por ruta o stdin y escribe el informe a stdout. Un problema de esquema, cruce o duplicación termina con código 1, mensaje con índice de registro y sin informe parcial.
+
+### Probar el flujo con el fixture sintético
+
+```sh
+node n8n/femebal-sync-preview-cli.mjs n8n/fixtures/femebal-sync-preview-synthetic.json
+node n8n/femebal-sync-preview-cli-smoke.mjs
+```
+
+El fixture usa IDs y URLs ficticios (`.invalid`). Devuelve una propuesta de marcador, una propuesta de escudo y un partido bloqueado por falta de ID oficial. **No acredita resultados ni escudos reales.**
+
+### Preparar un lote para revisión
+
+- JSON UTF-8, de hasta 4 MiB, con `schemaVersion: 1`, `dataKind: "local_export"` y los arrays `results` y `logos` (hasta 1000 filas por tipo).
+- Cada resultado tiene `internalMatch`, `idMap` y `finding`. Además de la temporada y los dos equipos, el cruce debe declarar explícitamente `idMap.partidoId` y `idMap.matchId`. Ambos deben coincidir con el registro interno y el ID del hallazgo oficial. Un resultado sin `finding.matchId` se informa como bloqueado.
+- Cada escudo tiene `internalClub`, `idMap` y `finding`. Usar el formato del fixture e incluir la validación del asset producida por el frente Clubes.
+- Se exige una sola fila por ID interno y por ID oficial en cada grupo de un lote. Ante alternativas de marcador/escudo para un registro, resolverlas fuera del CLI y conservar la procedencia. No elige ganador por orden ni oculta conflictos mediante deduplicación.
+- El informe incluye el SHA-256 de los bytes de entrada para reproducir la revisión, las acciones por fila y sus evidencias. El SHA no autentica el origen; el programa **no verifica de manera independiente** las fuentes, los marcadores ni la renderización de los escudos. Los campos `dry_run` y `write_enabled` identifican un informe sin capacidad de escritura.
