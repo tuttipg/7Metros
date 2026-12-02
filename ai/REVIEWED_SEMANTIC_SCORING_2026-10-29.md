@@ -71,3 +71,37 @@ eventos. El mínimo comprueba cobertura del protocolo, no tamaño de muestra
 para afirmar precisión general. `READY_FOR_SCORING` no aprueba el modelo:
 todavía hay que congelar parámetros, generar predicciones y puntuar. El
 manifiesto vacío y el piloto por sí solos quedan `BLOCKED` (salida 1).
+
+### Preparar cada clip para revisión humana
+
+Desde la raíz, crear un borrador con el archivo **original** (no recodificar
+ni pasar el clip recortado). Ejemplo: el clip empieza en el cuadro 450 del
+original, y se revisan sus cuadros 12 a 35 inclusive:
+
+    PYTHONPATH=ai python ai/prepare_semantic_annotation.py create --source-video original.mp4 --original-frame-count 8000 --clip-offset 450 --start-frame 12 --end-frame-exclusive 36 --output evaluacion/clip.json
+
+El contador original lo declara quien selecciona el video. Los índices del
+JSON quedan en coordenadas del clip; fuente original = offset + índice.
+La herramienta calcula SHA-256 localmente, no inspecciona contenido visual
+y no sobrescribe archivos existentes. No hace falta incluir el video ni su
+ruta absoluta en el manifiesto.
+
+1. Completar `ball_state` (`visible`, `out_of_frame`, `occluded` o
+   `ambiguous`) y `possession_state` en todos los cuadros. Usar
+   `controlled` solo con control visible; asignar un ID humano de jugador
+   en `possessor_ref`, nunca uno del tracker. Usar `free` para pelota
+   visible sin control y `unknown` cuando no se puede determinar; dejar
+   `possessor_ref: null` si no hay control.
+2. Completar `events` con el primer cuadro donde se confirma cada cambio
+   (`same_team_control_change` u `opponent_control_change`, con
+   `frame_index`). Reemplazar `events: null` por `[]` **solo** tras
+   confirmar que no hubo eventos en toda la ventana.
+3. Después de revisar, la persona cambia `status` a
+   `HUMAN_REVIEW_COMPLETE` y `human_review.status` a `CONFIRMED`.
+   Ningún comando lo hace automáticamente. Validar y copiar únicamente
+   el objeto `manifest_entry` al arreglo `clips` del manifiesto:
+
+       PYTHONPATH=ai python ai/prepare_semantic_annotation.py check evaluacion/clip.json --manifest-dir evaluacion --source-video original.mp4
+
+El ejemplo ilustra los índices, **no** inscribe el piloto ya usado;
+el preflight lo sigue excluyendo aunque su anotación esté confirmada.
