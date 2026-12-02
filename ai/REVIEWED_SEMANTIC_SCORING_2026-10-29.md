@@ -129,3 +129,18 @@ El resultado sigue `HUMAN_REVIEW_PENDING`: la persona confirma el archivo
 tras revisarlo y recién entonces usa `prepare_semantic_annotation.py check`.
 Para corregir antes de confirmar, editar el CSV y repetir la importación con
 un nombre de salida nuevo. Ningún comando sobrescribe archivos.
+
+
+### Ver los cuadros exactos junto a la planilla
+
+Con FFmpeg en el PATH y una copia local autorizada del mismo video original:
+
+    PYTHONPATH=ai python ai/render_semantic_review.py evaluacion/clip.json --source-video original.mp4 --output-dir evaluacion/cuadros
+
+Abrir `evaluacion/cuadros/index.html` en el navegador. El primer número de
+cada imagen corresponde a `frame_index` en el CSV; el segundo identifica
+el cuadro en el original. La galería extrae los cuadros sin usar resultados
+del modelo y sin recortar ni bajar la resolución. No usa internet ni modifica
+el borrador. No se genera si el original no coincide por SHA-256 o faltan
+cuadros. Usar ventanas cortas: los PNG a resolución completa ocupan espacio.
+No subir el video ni la galería; usar únicamente fuentes con permiso.
