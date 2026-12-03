@@ -272,11 +272,15 @@ async function runDemo(cdp) {
     const filter = document.querySelector('#match-status');
     filter.value = 'Programado';
     filter.dispatchEvent(new Event('change', { bubbles: true }));
+    const round = document.querySelector('#match-round');
+    round.value = '2';
+    round.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
   await waitForDemo(cdp, `document.querySelectorAll('.match-row').length === 1 &&
     document.querySelector('#match-count').textContent === '1 partido'`, 'El filtro debe actualizar el listado y conteo');
   assert.equal(await evaluate(cdp, `new URLSearchParams(location.search).get('estado')`), 'programados');
   assert.equal(await evaluate(cdp, `new URLSearchParams(location.search).get('rama')`), 'M');
+  assert.equal(await evaluate(cdp, `new URLSearchParams(location.search).get('jornada')`), '2');
   await evaluate(cdp, `document.querySelector('.match-link').click()`);
   await waitForDemo(cdp, `location.pathname === '/partido.html' && new URLSearchParams(location.search).get('id') === '42' &&
     new URLSearchParams(location.search).get('estado') === 'programados' &&
@@ -286,14 +290,16 @@ async function runDemo(cdp) {
   await cdp.send('Page.navigateToHistoryEntry', { entryId: matchHistory.entries[matchHistory.currentIndex - 1].id });
   await waitForDemo(cdp, `location.pathname === '/partidos.html' &&
     document.querySelector('#match-status')?.value === 'Programado' &&
+    document.querySelector('#match-round')?.value === '2' &&
     document.querySelectorAll('.match-row').length === 1`, 'Atrás debe recuperar el filtro aplicado');
   const listReady = `location.pathname === '/partidos.html' &&
     new URLSearchParams(location.search).get('rama') === 'F' &&
     document.querySelector('#match-status')?.value === 'Finalizado' &&
     document.querySelector('#match-club')?.value === '1' &&
     document.querySelector('#match-order')?.value === 'asc' &&
+    document.querySelector('#match-round')?.value === '1' &&
     document.querySelectorAll('.match-row').length === 1`;
-  await loadPage(cdp, '/partidos.html?rama=F&estado=finalizados&club=1&orden=asc', listReady);
+  await loadPage(cdp, '/partidos.html?rama=F&estado=finalizados&club=1&orden=asc&jornada=1', listReady);
   // Navigate directly to simulate opening the detail link in a new tab.
   const detailPath = await evaluate(cdp, `document.querySelector('.match-link').getAttribute('href')`);
   await loadPage(cdp, '/' + detailPath, `document.querySelector('.pro-match-score strong')?.textContent === '23–23'`);
@@ -301,6 +307,9 @@ async function runDemo(cdp) {
   await evaluate(cdp, `document.querySelector('#match-list-back').click()`);
   await waitForDemo(cdp, listReady, 'Volver a partidos debe recuperar estado, club y orden sin depender de Atrás');
   await evaluate(cdp, `(() => {
+    const round = document.querySelector('#match-round');
+    round.value = '';
+    round.dispatchEvent(new Event('change', { bubbles: true }));
     const filter = document.querySelector('#match-status');
     filter.value = 'Programado';
     filter.dispatchEvent(new Event('change', { bubbles: true }));
@@ -314,6 +323,10 @@ async function runDemo(cdp) {
   await loadPage(cdp, '/partido.html?id=46&rama=F',
     `document.querySelector('[data-match-status]')?.textContent === 'SIN RESULTADO' &&
       document.querySelector('.pro-match-score strong')?.textContent === 'VS'`);
+  await loadPage(cdp, '/partidos.html?rama=F&jornada=15',
+    `document.querySelector('#match-round')?.value === '15' &&
+      document.querySelectorAll('.match-row').length === 0 &&
+      document.querySelector('#matches-list')?.textContent.includes('No hay encuentros cargados para esta jornada')`);
   await loadPage(cdp, '/clubes.html?rama=F', `(() => {
     const badges = [...document.querySelectorAll('.club-card .club-badge')];
     const valid = badges.find(b => b.querySelector('span')?.textContent === 'HZ');

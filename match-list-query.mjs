@@ -12,18 +12,28 @@ function clubId(value) {
   return typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? value : '';
 }
 
+function roundParam(value) {
+  return typeof value === 'string' && (value === 'sin-jornada' || /^[1-9]\d{0,2}$/.test(value)) ? value : '';
+}
+
+export function matchRoundKey(round) {
+  const value = typeof round === 'string' || typeof round === 'number' ? String(round).trim() : '';
+  return /^[1-9]\d{0,2}$/.test(value) ? value : 'sin-jornada';
+}
+
 export function readMatchListFilters(search) {
   const query = new URLSearchParams(search);
   return {
     status: statuses.get(uniqueParam(query, 'estado')) || '',
     club: clubId(uniqueParam(query, 'club')),
+    round: roundParam(uniqueParam(query, 'jornada')),
     order: uniqueParam(query, 'orden') === 'asc' ? 'asc' : 'desc',
   };
 }
 
-export function withMatchListFilters(href, { status, club, order }, scope) {
+export function withMatchListFilters(href, { status, club, order, round }, scope) {
   const url = new URL(href);
-  const values = { estado: statusSlugs.get(status), club: clubId(club), orden: order === 'asc' ? 'asc' : '' };
+  const values = { estado: statusSlugs.get(status), club: clubId(club), jornada: roundParam(round), orden: order === 'asc' ? 'asc' : '' };
   for (const [key, value] of Object.entries(values)) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);

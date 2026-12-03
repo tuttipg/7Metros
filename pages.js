@@ -11,7 +11,7 @@ import { clubBadge, icon, dataFreshnessLabel } from './ui.js';
 import { SEASON_ID } from './config.js';
 import { CLAUSURA_2026_PLAYOFF_SOURCE, firstPlacePlayoffRule } from './standings-core.mjs';
 import { matchUiStatus } from './match-freshness-core.mjs';
-import { matchDetailHref, matchListBackHref, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
+import { matchDetailHref, matchListBackHref, matchRoundKey, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
 
 function emptyState(title, text = '', action = '') {
   return `<div class="empty-state"><span class="empty-icon">${icon('info')}</span><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}${action}</div>`;
@@ -321,6 +321,7 @@ function renderPartidos() {
   const status = document.getElementById('match-status');
   const clubSelect = document.getElementById('match-club');
   const order = document.getElementById('match-order');
+  const roundSelect = document.getElementById('match-round');
   const count = document.getElementById('match-count');
   const initial = root.dataset.filtersBound ? null : readMatchListFilters(location.search);
   const scopeBefore = root.dataset.scope;
@@ -331,10 +332,24 @@ function renderPartidos() {
     const current = initial?.club ?? clubSelect.value;
     clubSelect.innerHTML = '<option value="">Todos los clubes</option>' + getClubs().slice().sort((a,b)=>bySpanishName(a.name,b.name)).map(c => `<option value="${c.id}" ${String(c.id) === current ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
   }
+  const scopedMatches = getMatches();
+  if (roundSelect) {
+    const selected = initial?.round ?? roundSelect.value;
+    const observed = new Set(scopedMatches.map(match => matchRoundKey(match.round)));
+    const roundKeys = [...observed].filter(key => key !== 'sin-jornada').sort((a, b) => Number(a) - Number(b));
+    if (observed.has('sin-jornada')) roundKeys.push('sin-jornada');
+    if (selected && !observed.has(selected)) roundKeys.push(selected);
+    roundSelect.innerHTML = '<option value="">Todas las jornadas</option>' + roundKeys.map(key => {
+      const label = key === 'sin-jornada' ? 'Sin número de jornada' : `Fecha ${key}`;
+      return `<option value="${key}">${label}${observed.has(key) ? '' : ' (sin partidos cargados)'}</option>`;
+    }).join('');
+    roundSelect.value = selected;
+  }
   root.dataset.scope = scopeNow;
   function syncMatchListUrl() {
     const next = withMatchListFilters(location.href, {
       status: status?.value || '', club: clubSelect?.value || '', order: order?.value || 'desc',
+      round: roundSelect?.value || '',
     }, state.filters);
     if (next.href === location.href) return;
     try {
@@ -346,7 +361,7 @@ function renderPartidos() {
   if (scopeBefore && scopeBefore !== scopeNow) syncMatchListUrl();
   if (!root.dataset.filtersBound) {
     root.dataset.filtersBound = '1';
-    for (const el of [status, clubSelect, order]) {
+    for (const el of [status, clubSelect, roundSelect, order]) {
       el?.addEventListener('change', () => {
         syncMatchListUrl();
         renderPartidos();
@@ -355,13 +370,18 @@ function renderPartidos() {
   }
   const statusValue = status?.value || '';
   const clubId = Number(clubSelect?.value || 0);
-  let matches = getMatches().filter(m => (!statusValue || m.status === statusValue) && (!clubId || m.homeClubId === clubId || m.awayClubId === clubId));
+  const roundValue = roundSelect?.value || '';
+  const matches = scopedMatches.filter(m => (!statusValue || m.status === statusValue) &&
+    (!clubId || m.homeClubId === clubId || m.awayClubId === clubId) &&
+    (!roundValue || matchRoundKey(m.round) === roundValue));
   const dir = order?.value || 'desc';
   matches.sort((a,b) => dir === 'asc' ? `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`) : `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
   if (count) count.textContent = plural(matches.length, 'partido', 'partidos');
-  const listFilters = { status: statusValue, club: clubSelect?.value || '', order: dir };
+  const listFilters = { status: statusValue, club: clubSelect?.value || '', round: roundValue, order: dir };
   const today = localISODate();
-  root.innerHTML = matches.map(match => matchCard(match, listFilters, today)).join('') || emptyState('No hay partidos', 'No encontramos encuentros con estos filtros.');
+  root.innerHTML = matches.map(match => matchCard(match, listFilters, today)).join('') || emptyState('No hay partidos', roundValue && !scopedMatches.some(match => matchRoundKey(match.round) === roundValue)
+    ? 'No hay encuentros cargados para esta jornada en la competencia seleccionada.'
+    : 'No encontramos encuentros con estos filtros.');
 }
 
 function participationTable(rows, title, club) {
