@@ -18,3 +18,12 @@ Los cinco equipos con sufijo B/C del marcador tienen el mismo código explícito
 El cotejo se reproduce localmente con `node n8n/femebal-fecha15-team-review.mjs export-local.json`. El export autorizado debe contener únicamente `clubes` (`id,nombre`) y `equipos` (`id,club_id,nombre_femebal,equipo_codigo,temporada_id,rama,categoria,division`) en el alcance indicado. La herramienta no usa internet ni puede escribir. Devuelve cero candidatos para una etiqueta sin coincidencia o ambigua. El smoke local usa IDs ficticios.
 
 **Siguen faltando** la identidad oficial de cada partido y una aprobación de altas/datos. Los candidatos son IDs internos, no IDs de FEMEBAL. El calendario de esa fecha no se cargó y no se importó ningún marcador.
+
+## Revisión conjunta, sin export ni conexión
+
+```sh
+node n8n/femebal-fecha15-cross-evidence.mjs
+node n8n/femebal-fecha15-cross-evidence-smoke.mjs
+```
+
+El informe lee solo la evidencia versionada: programación, observaciones de marcador y los 16 candidatos de la tabla, reproducidos en un [archivo mínimo de revisión](../n8n/fixtures/femebal-fecha15-team-candidates-reviewed.json). Compara los ocho cruces en orden local–visitante y señala los dos [encabezados ya cotejados](./femebal-clausura-2026-fecha-15-planillas-publicas.md) solo si coinciden hora y marcador. Un duplicado, candidato faltante, sufijo en conflicto o cruce invertido detiene la revisión sin entregar un informe parcial. No vuelve a consultar fuentes ni abre PDFs; no ofrece una decisión de importación.

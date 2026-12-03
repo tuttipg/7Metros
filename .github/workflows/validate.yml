@@ -58,6 +58,8 @@ jobs:
             fi
             echo "::endgroup::"
           done
+      - name: Fecha 15 offline evidence review smoke test
+        run: node n8n/femebal-fecha15-cross-evidence-smoke.mjs
       - name: FEMEBAL pre-Supabase gate smoke test
         run: node n8n/pre-supabase-gate-core-smoke.mjs
       - name: FEMEBAL preproduction payload smoke test

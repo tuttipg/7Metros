@@ -1,0 +1,24 @@
+{
+  "status": "LOCAL_TEAM_CANDIDATES_REVIEW_ONLY",
+  "write_enabled": false,
+  "import_eligible": false,
+  "official_team_ids_verified": false,
+  "teams": [
+    ["C.A. Temperley", "equipos:760", "A"],
+    ["A.A. Argentinos Juniors B", "equipos:757", "B"],
+    ["S.A.G. Villa Ballester B", "equipos:764", "B"],
+    ["S.E.C.L.A.", "equipos:744", "A"],
+    ["Ateneo Don Bosco", "equipos:755", "A"],
+    ["Muñiz Handball", "equipos:742", "A"],
+    ["Municipalidad de Vicente López B", "equipos:759", "B"],
+    ["C.A. Talleres", "equipos:1165", "A"],
+    ["C. A. All Boys", "equipos:756", "A"],
+    ["San Fernando Handball", "equipos:761", "A"],
+    ["Sagrado Corazón", "equipos:183", "A"],
+    ["Dorrego Handball B", "equipos:209", "B"],
+    ["S.A.G. Polvorines", "equipos:185", "A"],
+    ["C.S. y C. Deportivo Laferrere", "equipos:758", "A"],
+    ["Ferro Carril Oeste C", "equipos:195", "C"],
+    ["A.F.A.L.P.", "equipos:741", "A"]
+  ]
+}

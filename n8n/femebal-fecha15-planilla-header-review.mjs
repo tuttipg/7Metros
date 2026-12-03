@@ -14,15 +14,20 @@ const scores = JSON.parse(readFileSync(new URL(
 const verified = new Map([
   ['3d54ee473ea50ae1bfa0c268bf9e687cbd05da3d9163abf6f1aa9ecea7f62e96', {
     url: 'https://djfhz848yeeat.cloudfront.net/pdf_planillas/a/e/d/aedb92f9c9d6a993.pdf',
-    time: '18:00', home: 'C.A. Temperley', away: 'A.A. Argentinos Juniors B',
+    time: '18:00', verifiedHomeGoals: 24, verifiedAwayGoals: 31, home: 'C.A. Temperley', away: 'A.A. Argentinos Juniors B',
     pdfHome: 'C.A. Temperley', pdfAway: 'A.A. Argentinos Juniors',
   }],
   ['cc48635fbbcf0c6948b640a18927f184f3be83a63bd68f6c9a81b94ae274857b', {
     url: 'https://djfhz848yeeat.cloudfront.net/pdf_planillas/b/0/6/b068b0d0da66fce6.pdf',
-    time: '19:45', home: 'S.A.G. Villa Ballester B', away: 'S.E.C.L.A.',
+    time: '19:45', verifiedHomeGoals: 21, verifiedAwayGoals: 25, home: 'S.A.G. Villa Ballester B', away: 'S.E.C.L.A.',
     pdfHome: 'S.A.G. Villa Ballester B', pdfAway: 'S.E.C.L.A.',
   }],
 ]);
+// These are recorded sample links, not a fresh PDF verification or match IDs.
+export function documentedHeaderSamples() {
+  return [...verified].map(([sha256, item]) => ({ sha256, ...item }));
+}
+
 const norm = label => label.normalize('NFKC').replace(/\s+/g, ' ').trim();
 const metadata = /\b(20\d{2}-\d{2}-\d{2})\s+((?:[01]\d|2[0-3]):[0-5]\d):00\s+Mayores\s*-\s*1º División\s{2,}(\d{1,3})\s*$/u;
 
