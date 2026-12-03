@@ -9,7 +9,6 @@ const ROOT = process.cwd();
 const USE_DEMO = process.argv.includes('--demo');
 const USE_SAFE_PREVIEW = USE_DEMO || process.env.BROWSER_SMOKE_SAFE_PREVIEW === '1';
 const PORT = USE_SAFE_PREVIEW ? 8765 : 4173;
-const DEBUG_PORT = 9222;
 const MIMES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -50,6 +49,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
+const chromeExecutable = findChrome();
 let previewProcess = null;
 if (USE_SAFE_PREVIEW) {
   previewProcess = spawn('python', ['preview_safe.py', '--port', String(PORT), ...(USE_DEMO ? ['--demo'] : [])], {
@@ -60,7 +60,7 @@ if (USE_SAFE_PREVIEW) {
   while (Date.now() < deadline) {
     if (previewProcess.exitCode !== null) break;
     try {
-      const response = await fetch(`http://127.0.0.1:${PORT}/index.html`);
+      const response = await fetch(`http://127.0.0.1:${PORT}/index.html`, { signal: AbortSignal.timeout(750) });
       if (response.ok) { ready = true; break; }
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -77,29 +77,45 @@ if (USE_SAFE_PREVIEW) {
 }
 
 const chromeProfile = await mkdtemp(join(tmpdir(), '7metros-browser-smoke-'));
-const chrome = spawn(findChrome(), [
+const chrome = spawn(chromeExecutable, [
   '--headless=new',
   '--no-sandbox',
   '--disable-gpu',
   '--disable-dev-shm-usage',
   // Defense in depth: even apart from the demo CSP, make off-host traffic fail.
   ...(USE_DEMO ? ['--proxy-server=http://127.0.0.1:1'] : []),
-  `--remote-debugging-port=${DEBUG_PORT}`,
+  '--remote-debugging-port=0',
   '--remote-debugging-address=127.0.0.1',
   `--user-data-dir=${chromeProfile}`,
   'about:blank'
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 
+let chromeError = null;
+let startupLog = '';
+chrome.once('error', error => { chromeError = error; });
+chrome.stderr.setEncoding('utf8');
+chrome.stderr.on('data', chunk => { startupLog = (startupLog + chunk).slice(-3000); });
+const chromeClosed = new Promise(resolve => chrome.once('close', resolve));
+
 async function waitForDebugger() {
-  const deadline = Date.now() + 15000;
-  while (Date.now() < deadline) {
+  const deadline = Date.now() + 25000;
+  while (Date.now() < deadline && !chromeError && chrome.exitCode === null && chrome.signalCode === null) {
     try {
-      const response = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/version`);
-      if (response.ok) return;
+      // Chrome writes its selected ephemeral port to this run's private profile.
+      const active = await readFile(join(chromeProfile, 'DevToolsActivePort'), 'utf8');
+      const port = active.split(/\r?\n/)[0];
+      if (/^[1-9]\d{0,4}$/.test(port) && Number(port) <= 65535) {
+        const origin = `http://127.0.0.1:${port}`;
+        const response = await fetch(origin + '/json/version', { signal: AbortSignal.timeout(750) });
+        if (response.ok && (await response.json()).webSocketDebuggerUrl?.startsWith(`ws://127.0.0.1:${port}/`)) {
+          return origin;
+        }
+      }
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 150));
   }
-  throw new Error('Chrome no abrió el puerto DevTools');
+  throw new Error(`Chrome no abrió un puerto DevTools propio (código: ${chrome.exitCode ?? 'sin salida'}; señal: ${chrome.signalCode ?? 'ninguna'}).
+${chromeError?.message || startupLog.trim() || 'No hubo diagnóstico de Chrome.'}`);
 }
 
 class Cdp {
@@ -143,8 +159,8 @@ class Cdp {
   close() { this.ws.close(); }
 }
 
-async function createTab() {
-  const response = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/new?about:blank`, { method: 'PUT' });
+async function createTab(debugOrigin) {
+  const response = await fetch(debugOrigin + '/json/new?about:blank', { method: 'PUT', signal: AbortSignal.timeout(5000) });
   assert.ok(response.ok, 'Chrome debe permitir crear una pestaña de prueba');
   const target = await response.json();
   const cdp = new Cdp(target.webSocketDebuggerUrl);
@@ -454,17 +470,14 @@ async function runLive(cdp) {
 
 let cdp;
 try {
-  await waitForDebugger();
-  cdp = await createTab();
+  const debugOrigin = await waitForDebugger();
+  cdp = await createTab(debugOrigin);
   if (USE_DEMO) await runDemo(cdp);
   else await runLive(cdp);
 } finally {
   cdp?.close();
-  if (chrome.exitCode === null && chrome.signalCode === null) {
-    const exited = new Promise(resolve => chrome.once('close', resolve));
-    chrome.kill('SIGTERM');
-    await exited;
-  }
+  if (!chromeError && chrome.exitCode === null && chrome.signalCode === null) chrome.kill('SIGTERM');
+  await chromeClosed;
   if (previewProcess) previewProcess.kill('SIGTERM');
   else await new Promise(resolve => server.close(resolve));
   await rm(chromeProfile, { recursive: true, force: true, maxRetries: 3 });
