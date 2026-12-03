@@ -304,22 +304,26 @@ async function runDemo(cdp) {
   const detailPath = await evaluate(cdp, `document.querySelector('.match-link').getAttribute('href')`);
   await loadPage(cdp, '/' + detailPath, `document.querySelector('.pro-match-score strong')?.textContent === '23–23'`);
   assert.equal(await evaluate(cdp, `new URL(document.querySelector('#match-list-back').href).searchParams.has('id')`), false);
-  await cdp.send('Browser.grantPermissions', {
-    origin: `http://127.0.0.1:${PORT}`, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
-  });
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 850, deviceScaleFactor: 1, mobile: false });
-  await evaluate(cdp, `document.querySelector('#match-share-button').click()`);
-  await waitForDemo(cdp, `document.querySelector('#match-share-feedback').textContent === 'Enlace copiado.'`,
-    'El escritorio debe confirmar una copia real al portapapeles');
-  const copy = await cdp.send('Runtime.evaluate', { expression: 'navigator.clipboard.readText()', awaitPromise: true, returnByValue: true });
-  const shared = new URL(copy.result.value);
-  assert.deepEqual(Object.fromEntries(shared.searchParams), { id: '43', rama: 'F', categoria: 'Mayores', division: '1º Division' });
+  const writes = await evaluate(cdp, `(() => {
+    // CI has no reliable OS clipboard; assert the value handed to the browser API.
+    const writes = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: value => { writes.push(value); return Promise.resolve(); },
+    } });
+    document.querySelector('#match-share-button').click();
+    return writes;
+  })()`);
+  await waitForDemo(cdp, `document.querySelector('#match-share-feedback').textContent === 'Enlace copiado.' &&
+    document.querySelector('#match-share-fallback').hidden`,
+    'El escritorio debe confirmar la copia cuando la API la acepta');
+  const shared = new URL('/partido.html', `http://127.0.0.1:${PORT}`);
+  shared.search = new URLSearchParams({ id: '43', rama: 'F', categoria: 'Mayores', division: '1º Division' });
+  assert.deepEqual(writes, [shared.href], 'Debe intentar una sola copia con el enlace exacto de la ficha');
   assert.equal(await evaluate(cdp, `new URLSearchParams(location.search).get('club')`), '1',
     'Copiar no debe cambiar los filtros en la ficha de origen');
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 850, deviceScaleFactor: 1, mobile: true });
-  await cdp.send('Browser.resetPermissions');
   await evaluate(cdp, `(() => {
-    // Headless Chrome can still allow sanitized clipboard writes after CDP permission denial.
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async () => { throw new DOMException('denied for this test', 'NotAllowedError'); },
     } });
