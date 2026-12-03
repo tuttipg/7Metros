@@ -1,9 +1,13 @@
 import csv
 import io
 import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
-from edit_semantic_annotation_csv import export_csv, import_csv
+from edit_semantic_annotation_csv import check_csv, export_csv, import_csv
 from sevenmetros_ai.semantic_ground_truth import SCHEMA
 
 
@@ -85,6 +89,62 @@ class EditAnnotationCSVTests(unittest.TestCase):
         rows[2][3] = "=1+1"
         with self.assertRaisesRegex(ValueError, "not spreadsheet syntax"):
             import_csv(raw, as_csv(rows))
+
+    def test_progress_separates_pending_fields_from_invalid_labels(self):
+        raw = blank()
+        report = check_csv(raw, export_csv(raw))
+        self.assertIn("0/2 completos; 2 pendientes; 0 inválidos", report)
+        self.assertIn("Cuadro 10: faltan ball_state, possession_state, control_change", report)
+
+        rows = reviewed(raw)
+        rows[1][1:5] = ["occluded", "free", "", "none"]
+        rows[2][3] = ""
+        report = check_csv(raw, as_csv(rows))
+        self.assertIn("0/2 completos; 1 pendientes; 1 inválidos", report)
+        self.assertIn("Cuadro 10: corregir (frame 10: controlled/free possession requires visible ball)", report)
+        self.assertIn("Cuadro 11: faltan possessor_ref", report)
+        with self.assertRaisesRegex(ValueError, "requires possessor_ref"):
+            valid = reviewed(raw)
+            valid[2][3] = ""
+            import_csv(raw, as_csv(valid))
+
+    def test_explicit_uncertainty_and_no_event_are_complete(self):
+        raw = blank()
+        rows = reviewed(raw)
+        rows[1][1:5] = ["out_of_frame", "unknown", "", "none"]
+        self.assertIn("2/2 completos; 0 pendientes; 0 inválidos", check_csv(raw, as_csv(rows)))
+
+    def test_check_keeps_strict_csv_binding_and_frame_coverage(self):
+        raw = blank()
+        rows = reviewed(raw)
+        for text, reason in (
+            (as_csv(rows[:-1]), "missing row"),
+            (as_csv([rows[0], rows[2], rows[1]]), "draft order"),
+            (as_csv([*rows, rows[-1]]), "more rows"),
+            (as_csv(reviewed(blank("b" * 64))), "supplied draft"),
+        ):
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(ValueError, reason):
+                    check_csv(raw, text)
+
+    def test_check_cli_on_partly_filled_spreadsheet_does_not_write_files(self):
+        raw = blank()
+        rows = reviewed(raw)
+        rows[1][4] = ""
+        csv_raw = ("\ufeff" + as_csv(rows, ";")).encode()
+        script = Path(__file__).resolve().parents[1] / "edit_semantic_annotation_csv.py"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            draft, sheet = root / "clip.json", root / "clip.csv"
+            draft.write_bytes(raw)
+            sheet.write_bytes(csv_raw)
+            result = subprocess.run([sys.executable, str(script), "check", str(draft), str(sheet)],
+                                    cwd=root, capture_output=True, text=True, check=True)
+            self.assertIn("1/2 completos; 1 pendientes; 0 inválidos", result.stdout)
+            self.assertIn("Cuadro 10: faltan control_change", result.stdout)
+            self.assertEqual(sorted(path.name for path in root.iterdir()), ["clip.csv", "clip.json"])
+            self.assertEqual(draft.read_bytes(), raw)
+            self.assertEqual(sheet.read_bytes(), csv_raw)
 
 
 if __name__ == "__main__":

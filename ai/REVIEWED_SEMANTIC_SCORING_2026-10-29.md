@@ -121,7 +121,15 @@ la guía arriba. En `control_change` escribir `none` cuando ya se verificó
 que el cuadro no contiene un cambio, o el tipo de cambio en el primer cuadro
 donde se establece control. Un campo vacío no equivale a ausencia de evento.
 No alterar `frame_index`, el orden, ni `draft_key`.
-Guardar en formato CSV UTF-8 (se acepta coma o punto y coma) y volver a JSON:
+Guardar en formato CSV UTF-8 (se acepta coma o punto y coma). Antes de importar,
+se puede consultar cuántos cuadros están completos y cuáles tienen campos vacíos
+o etiquetas incoherentes:
+
+    PYTHONPATH=ai python ai/edit_semantic_annotation_csv.py check evaluacion/clip.json evaluacion/clip.csv
+
+En un cuadro sin cambio de control, escribir `none` en lugar de dejar la celda
+vacía. `possessor_ref` es obligatorio únicamente para `controlled`. El informe
+no crea archivos ni confirma etiquetas. Cuando la planilla esté lista, volver a JSON:
 
     PYTHONPATH=ai python ai/edit_semantic_annotation_csv.py import evaluacion/clip.json evaluacion/clip.csv --output evaluacion/clip-revisado.json
 

@@ -46,8 +46,7 @@ def export_csv(raw):
     return stream.getvalue()
 
 
-def import_csv(raw, csv_text):
-    doc, key = read_blank_draft(raw)
+def read_csv_rows(doc, key, csv_text):
     for delimiter in (",", ";"):
         reader = csv.reader(io.StringIO(csv_text.removeprefix("\ufeff"), newline=""),
                             delimiter=delimiter, strict=True)
@@ -59,7 +58,6 @@ def import_csv(raw, csv_text):
             break
     else:
         raise ValueError("unexpected CSV columns; use a fresh export from this draft")
-    reviewed_events = []
     for row in doc["frames"]:
         frame = row["frame_index"]
         cells = next(reader, None)
@@ -70,22 +68,66 @@ def import_csv(raw, csv_text):
             raise ValueError(f"frame {frame}: CSV is not bound to the supplied draft")
         if index != str(frame):
             raise ValueError(f"frame {frame}: rows must contain each frame in draft order")
-        if not ball or not possession or not control_change:
-            raise ValueError(f"frame {frame}: ball, possession, and control_change must be reviewed")
-        if owner and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}", owner):
-            raise ValueError(f"frame {frame}: use a simple human player ID, not spreadsheet syntax")
-        if control_change not in VALID_EVENT_KINDS:
-            raise ValueError(f"frame {frame}: invalid control_change")
-        if control_change != "none":
-            if possession != "controlled":
-                raise ValueError(f"frame {frame}: mark a control change only when control is confirmed")
-            reviewed_events.append({"frame_index": frame, "kind": control_change, "target_possessor_ref": owner})
-        row.update(ball_state=ball, possession_state=possession, possessor_ref=owner or None)
+        yield frame, ball, possession, owner, control_change
     if next(reader, None) is not None:
         raise ValueError("CSV contains more rows than the draft")
-    doc["events"] = reviewed_events
+
+
+def missing_fields(ball, possession, owner, control_change):
+    fields = [name for name, value in zip(
+        ("ball_state", "possession_state", "control_change"), (ball, possession, control_change), strict=True
+    ) if not value]
+    if possession == "controlled" and not owner:
+        fields.append("possessor_ref")
+    return fields
+
+
+def apply_csv_row(row, events, frame, ball, possession, owner, control_change):
+    if not ball or not possession or not control_change:
+        raise ValueError(f"frame {frame}: ball, possession, and control_change must be reviewed")
+    if owner and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}", owner):
+        raise ValueError(f"frame {frame}: use a simple human player ID, not spreadsheet syntax")
+    if control_change not in VALID_EVENT_KINDS:
+        raise ValueError(f"frame {frame}: invalid control_change")
+    if control_change != "none":
+        if possession != "controlled":
+            raise ValueError(f"frame {frame}: mark a control change only when control is confirmed")
+        events.append({"frame_index": frame, "kind": control_change, "target_possessor_ref": owner})
+    row.update(ball_state=ball, possession_state=possession, possessor_ref=owner or None)
+
+
+def import_csv(raw, csv_text):
+    doc, key = read_blank_draft(raw)
+    events = []
+    for row, labels in zip(doc["frames"], read_csv_rows(doc, key, csv_text), strict=True):
+        apply_csv_row(row, events, *labels)
+    doc["events"] = events
     validate_semantic_gt(doc)
     return doc
+
+
+def check_csv(raw, csv_text):
+    doc, key = read_blank_draft(raw)
+    complete = pending = invalid = 0
+    details = []
+    for frame, ball, possession, owner, change in read_csv_rows(doc, key, csv_text):
+        fields = missing_fields(ball, possession, owner, change)
+        if fields:
+            pending += 1
+            details.append(f"Cuadro {frame}: faltan {', '.join(fields)}")
+            continue
+        row, events = {"frame_index": frame}, []
+        try:
+            apply_csv_row(row, events, frame, ball, possession, owner, change)
+            validate_semantic_gt({**doc, "sequence": {"start_frame": frame, "end_frame_exclusive": frame + 1},
+                                  "frames": [row], "events": events})
+        except ValueError as error:
+            invalid += 1
+            details.append(f"Cuadro {frame}: corregir ({error})")
+        else:
+            complete += 1
+    return '\n'.join([f"Cuadros: {complete}/{len(doc['frames'])} completos; {pending} pendientes; {invalid} inválidos.",
+                      *details, "Solo lectura: no importa ni confirma etiquetas."])
 
 
 def main():
@@ -94,6 +136,9 @@ def main():
     export = actions.add_parser("export", help="Export an untouched draft as CSV.")
     export.add_argument("draft", type=Path)
     export.add_argument("--output", type=Path, required=True)
+    check = actions.add_parser("check", help="Report draft CSV progress without writing labels.")
+    check.add_argument("draft", type=Path)
+    check.add_argument("csv", type=Path)
     restore = actions.add_parser("import", help="Validate filled CSV and write a new, still pending JSON.")
     restore.add_argument("draft", type=Path)
     restore.add_argument("csv", type=Path)
@@ -105,7 +150,11 @@ def main():
             result = export_csv(raw)
         else:
             with args.csv.open("r", encoding="utf-8-sig", newline="") as stream:
-                result = json.dumps(import_csv(raw, stream.read()), ensure_ascii=False, indent=2) + "\n"
+                csv_text = stream.read()
+                if args.action == "check":
+                    print(check_csv(raw, csv_text))
+                    return 0
+                result = json.dumps(import_csv(raw, csv_text), ensure_ascii=False, indent=2) + "\n"
         with args.output.open("x", encoding="utf-8", newline="") as output:
             output.write(result)
     except (OSError, ValueError, TypeError, csv.Error) as error:
