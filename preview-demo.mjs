@@ -16,8 +16,8 @@ export async function loadPublicDataset(season) {
   const equipos = [
     { id: 11, club_id: 1, rama: 'M', division: 'LHC Hipotecario Seguros' },
     { id: 12, club_id: 2, rama: 'M', division: 'LHC Hipotecario Seguros' },
-    { id: 13, club_id: 1, rama: 'F', division: 'LHD Hipotecario Seguros' },
-    { id: 14, club_id: 2, rama: 'F', division: 'LHD Hipotecario Seguros' },
+    { id: 13, club_id: 1, rama: 'F', division: '1º Division' },
+    { id: 14, club_id: 2, rama: 'F', division: '1º Division' },
   ].map(team => ({ ...team, categoria: 'Mayores', equipo_codigo: 'A', temporada_id: season }));
   const jugadores = [
     { id: 21, nombre: 'Alex', apellido: 'Demo' },

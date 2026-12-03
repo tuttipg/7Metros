@@ -8,6 +8,8 @@ import {
   safeHttpUrl, normalizeText, bySpanishName, plural
 } from './utils.js';
 import { clubBadge, icon, dataFreshnessLabel } from './ui.js';
+import { SEASON_ID } from './config.js';
+import { CLAUSURA_2026_PLAYOFF_SOURCE, firstPlacePlayoffRule } from './standings-core.mjs';
 import { matchUiStatus } from './match-freshness-core.mjs';
 import { matchDetailHref, matchListBackHref, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
 
@@ -415,7 +417,15 @@ function renderStandings() {
   const tbody = document.getElementById('standings-body');
   if (!tbody) return;
   const standings = getStandings();
-  tbody.innerHTML = standings.map((c, i) => `<tr><td><span class="standing-pos ${i < 3 ? 'top' : ''}">${i + 1}</span></td><td>${clubLink(c)}</td><td>${c.played}</td><td>${c.won}</td><td>${c.drawn}</td><td>${c.lost}</td><td>${c.gf}</td><td>${c.ga}</td><td><b class="gd ${c.gd > 0 ? 'positive' : c.gd < 0 ? 'negative' : ''}">${c.gd > 0 ? '+' : ''}${c.gd}</b></td><td><strong class="points">${c.points}</strong></td><td><div class="form-dots">${c.form.map(resultPill).join('') || '—'}</div></td></tr>`).join('') || `<tr><td colspan="11">${emptyState('Sin posiciones', 'Se necesitan clubes y resultados finalizados para calcular la tabla.')}</td></tr>`;
+  const rule = firstPlacePlayoffRule(standings, { ...state.filters, seasonId: SEASON_ID });
+  const notice = document.getElementById('standings-rule');
+  if (notice) notice.innerHTML = rule.applies ? `<section class="card info-callout">
+    <span>${icon('info')}</span><div><b>${rule.tiedForFirst ? 'Igualdad provisional en el primer puesto' : 'Regla especial del Clausura 2026'}</b>
+    <p>Si la competencia termina con exactamente dos equipos empatados en el primer puesto, se define con un partido desempate. No se aplica a otros puestos ni a empates entre tres o más equipos.</p>
+    ${rule.tiedForFirst ? '<p>La tabla estadística muestra la igualdad con los resultados disponibles. No determina un campeón ni confirma un desempate.</p>' : ''}
+    <p><a href="${CLAUSURA_2026_PLAYOFF_SOURCE}" target="_blank" rel="noopener noreferrer">Ver adenda oficial de FEMEBAL</a></p></div>
+  </section>` : '';
+  tbody.innerHTML = standings.map((c, i) => `<tr><td><span class="standing-pos ${i < 3 ? 'top' : ''}">${rule.tiedForFirst && i < 2 ? 1 : i + 1}</span></td><td>${clubLink(c)}</td><td>${c.played}</td><td>${c.won}</td><td>${c.drawn}</td><td>${c.lost}</td><td>${c.gf}</td><td>${c.ga}</td><td><b class="gd ${c.gd > 0 ? 'positive' : c.gd < 0 ? 'negative' : ''}">${c.gd > 0 ? '+' : ''}${c.gd}</b></td><td><strong class="points">${c.points}</strong></td><td><div class="form-dots">${c.form.map(resultPill).join('') || '—'}</div></td></tr>`).join('') || `<tr><td colspan="11">${emptyState('Sin posiciones', 'Se necesitan clubes y resultados finalizados para calcular la tabla.')}</td></tr>`;
 }
 
 function renderParticipaciones() {

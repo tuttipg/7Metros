@@ -308,7 +308,14 @@ async function runDemo(cdp) {
       getComputedStyle(missing.querySelector('span')).visibility === 'visible';
   })()`);
   await loadPage(cdp, '/jugador.html?id=21', `document.querySelector('#player-detail')?.textContent.includes('Alex Demo')`);
-  await loadPage(cdp, '/posiciones.html', `document.querySelector('#standings-body')?.textContent.includes('Club Demo')`);
+  const tie = await loadPage(cdp, '/posiciones.html?rama=F&division=1%C2%BA+Division',
+    `document.querySelector('#standings-rule')?.textContent.includes('Igualdad provisional') &&
+      [...document.querySelectorAll('#standings-body .standing-pos')].map(x => x.textContent).join(',') === '1,1'`);
+  assert.match(tie.html, /No determina un campeón/);
+  await loadPage(cdp, '/posiciones.html?rama=M&division=LHC+Hipotecario+Seguros',
+    `document.querySelector('#standings-body')?.textContent.includes('Club Demo') &&
+      !document.querySelector('#standings-rule section') &&
+      [...document.querySelectorAll('#standings-body .standing-pos')].map(x => x.textContent).join(',') === '1,2'`);
   const prefix = `http://127.0.0.1:${PORT}/`;
   assert.ok(cdp.requests.includes(prefix + 'preview-club-demo.svg'), 'El escudo ficticio válido se comprobó en Chrome');
   assert.ok(cdp.requests.includes(prefix + 'preview-missing-club-demo.svg'), 'El fallback debe cubrir una solicitud de imagen fallida');
