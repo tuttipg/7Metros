@@ -47,3 +47,5 @@ Los resultados describen **el export y las observaciones suministradas**, no la 
 Para ejemplos y límites de procedencia antes de proponer reemplazos, ver el [piloto de fuentes públicas](club-logo-source-pilot-2026-12-02.md).
 
 Abrí `estado-escudos.html` como archivo local para revisar o imprimir. Agrupa los clubes por próxima acción sugerida, conserva las referencias y fechas de las observaciones y no contiene enlaces activos, imágenes ni dependencias de red. No sustituye la validación de procedencia o permisos antes de incorporar un escudo.
+
+[Revisión del Clausura 2026 con 107 clubes](./club-logo-coverage-clausura-2026-12-03.md): cobertura de configuración y coincidencias exactas, sin prueba de carga.
