@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "dataKind": "local_export",
+  "fixtures": [],
+  "observations": [
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "C.A. Temperley",
+      "away": "A.A. Argentinos Juniors B",
+      "score": {
+        "home": 24,
+        "away": 31
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "S.A.G. Villa Ballester B",
+      "away": "S.E.C.L.A.",
+      "score": {
+        "home": 21,
+        "away": 25
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "Ateneo Don Bosco",
+      "away": "Muñiz Handball",
+      "score": {
+        "home": 32,
+        "away": 26
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "Municipalidad de Vicente López B",
+      "away": "C.A. Talleres",
+      "score": {
+        "home": 32,
+        "away": 28
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "C. A. All Boys",
+      "away": "San Fernando Handball",
+      "score": {
+        "home": 25,
+        "away": 22
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "Sagrado Corazón",
+      "away": "Dorrego Handball B",
+      "score": {
+        "home": 20,
+        "away": 33
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "S.A.G. Polvorines",
+      "away": "C.S. y C. Deportivo Laferrere",
+      "score": {
+        "home": 39,
+        "away": 23
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    },
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-primera-femenino",
+      "date": "2026-11-21",
+      "home": "Ferro Carril Oeste C",
+      "away": "A.F.A.L.P.",
+      "score": {
+        "home": 35,
+        "away": 18
+      },
+      "sourceUrl": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+    }
+  ]
+}

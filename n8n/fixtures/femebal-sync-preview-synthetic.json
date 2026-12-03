@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "dataKind": "synthetic",
+  "results": [
+    {
+      "internalMatch": {
+        "partidoId": 501,
+        "temporadaId": 9,
+        "localEquipoId": 7001,
+        "visitanteEquipoId": 7002,
+        "estado": "programado",
+        "golesLocal": null,
+        "golesVisitante": null
+      },
+      "idMap": {
+        "matchId": 88001,
+        "partidoId": 501,
+        "tournamentId": 1204,
+        "temporadaId": 9,
+        "homeTeamId": 4101,
+        "localEquipoId": 7001,
+        "awayTeamId": 4102,
+        "visitanteEquipoId": 7002
+      },
+      "finding": {
+        "matchId": 88001,
+        "tournamentId": 1204,
+        "homeTeamId": 4101,
+        "awayTeamId": 4102,
+        "status": "finalizado",
+        "homeScore": 14,
+        "awayScore": 13,
+        "source": {
+          "type": "synthetic_result",
+          "url": "https://example.invalid/results/88001",
+          "observedAt": "2026-11-08T20:00:00-03:00"
+        },
+        "matchSheetId": 99001,
+        "planillaUrl": "https://example.invalid/sheets/99001.pdf",
+        "planillaSource": {
+          "type": "synthetic_match_sheet",
+          "url": "https://example.invalid/sheets/99001.pdf",
+          "observedAt": "2026-11-08T20:00:00-03:00"
+        },
+        "participantSummary": {
+          "homeGoals": 14,
+          "awayGoals": 13
+        }
+      }
+    },
+    {
+      "internalMatch": {
+        "partidoId": 502,
+        "temporadaId": 9,
+        "localEquipoId": 7001,
+        "visitanteEquipoId": 7002,
+        "estado": "programado",
+        "golesLocal": null,
+        "golesVisitante": null
+      },
+      "idMap": {
+        "matchId": null,
+        "partidoId": 502,
+        "tournamentId": 1204,
+        "temporadaId": 9,
+        "homeTeamId": 4101,
+        "localEquipoId": 7001,
+        "awayTeamId": 4102,
+        "visitanteEquipoId": 7002
+      },
+      "finding": {
+        "matchId": null
+      }
+    }
+  ],
+  "logos": [
+    {
+      "internalClub": {
+        "clubId": 12,
+        "logoUrl": null
+      },
+      "idMap": {
+        "femebalClubId": 335,
+        "internalClubId": 12
+      },
+      "finding": {
+        "clubId": 335,
+        "logoUrl": "https://example.invalid/crests/335.png",
+        "source": {
+          "type": "synthetic_club_asset",
+          "url": "https://example.invalid/clubs/335",
+          "observedAt": "2026-11-08T20:00:00-03:00"
+        },
+        "assetValidation": {
+          "httpStatus": 200,
+          "contentType": "image/png",
+          "bytes": 12345,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "browserRenderable": true,
+          "checkedAt": "2026-11-08T20:00:00-03:00"
+        }
+      }
+    }
+  ]
+}

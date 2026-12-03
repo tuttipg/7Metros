@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "dataKind": "synthetic",
+  "scope": {
+    "temporadaId": 9,
+    "rama": "M",
+    "categoria": "Mayores",
+    "division": "LHC Hipotecario Seguros",
+    "seasonKey": "2026-clausura",
+    "competitionKey": "mayores-honor-masculino"
+  },
+  "equipos": [
+    {
+      "id": 100,
+      "temporada_id": 9,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "LHC Hipotecario Seguros",
+      "nombre_femebal": "Club Rojo",
+      "equipo_codigo": "A"
+    },
+    {
+      "id": 200,
+      "temporada_id": 9,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "LHC Hipotecario Seguros",
+      "nombre_femebal": "Club Verde B",
+      "equipo_codigo": "B"
+    },
+    {
+      "id": 300,
+      "temporada_id": 9,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "Primera",
+      "nombre_femebal": "Club Azul",
+      "equipo_codigo": "A"
+    },
+    {
+      "id": 400,
+      "temporada_id": 9,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "Primera",
+      "nombre_femebal": "Club Gris",
+      "equipo_codigo": "A"
+    },
+    {
+      "id": 500,
+      "temporada_id": 8,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "LHC Hipotecario Seguros",
+      "nombre_femebal": "Club Naranja",
+      "equipo_codigo": "A"
+    },
+    {
+      "id": 600,
+      "temporada_id": 9,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "LHC Hipotecario Seguros",
+      "nombre_femebal": null,
+      "equipo_codigo": "A"
+    },
+    {
+      "id": 700,
+      "temporada_id": 9,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "",
+      "nombre_femebal": "Club Violeta",
+      "equipo_codigo": "A"
+    },
+    {
+      "id": 800,
+      "temporada_id": 9,
+      "rama": "M",
+      "categoria": "Mayores",
+      "division": "LHC Hipotecario Seguros",
+      "nombre_femebal": "Club Amarillo",
+      "equipo_codigo": "C"
+    }
+  ],
+  "partidos": [
+    {
+      "id": 101,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 200
+    },
+    {
+      "id": 102,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 300,
+      "visitante_equipo_id": 400
+    },
+    {
+      "id": 103,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 300
+    },
+    {
+      "id": 104,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 999
+    },
+    {
+      "id": 105,
+      "temporada_id": 9,
+      "fecha": "2026-02-30",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 200
+    },
+    {
+      "id": 106,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 200,
+      "local_id": 300
+    },
+    {
+      "id": 107,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 600
+    },
+    {
+      "id": 108,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 700
+    },
+    {
+      "id": 109,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 500
+    },
+    {
+      "id": 110,
+      "temporada_id": 8,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 200
+    },
+    {
+      "id": 111,
+      "temporada_id": null,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 200
+    },
+    {
+      "id": 112,
+      "temporada_id": 9,
+      "fecha": "2026-11-06",
+      "local_id": 100,
+      "visitante_id": 200
+    },
+    {
+      "id": 113,
+      "temporada_id": 9,
+      "fecha": "2026-11-05",
+      "local_equipo_id": 100,
+      "visitante_equipo_id": 800
+    }
+  ],
+  "observations": [
+    {
+      "seasonKey": "2026-clausura",
+      "competitionKey": "mayores-honor-masculino",
+      "date": "2026-11-05",
+      "home": "Club Rojo",
+      "away": "Club Verde B",
+      "score": {
+        "home": 35,
+        "away": 30
+      },
+      "sourceUrl": "https://example.invalid/tournament-tracker/example"
+    }
+  ]
+}
