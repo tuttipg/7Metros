@@ -34,3 +34,5 @@ node n8n/femebal-fecha15-schedule-review-smoke.mjs
 ```
 
 El primer comando no hace pedidos de red. Requiere el SHA-256 verificado y bloquea toda la salida si falta una fila, la localía no coincide o un cruce resulta ambiguo. Cualquier versión editorial nueva del PDF necesita revisión aparte.
+
+**Revisión de equipos:** los ocho cruces ya tienen [16 candidatos internos documentados](./femebal-clausura-2026-fecha-15-candidatos-equipos.md), con código local B/C para los cinco sufijos explícitos. No son identificadores oficiales ni habilitan altas.
