@@ -139,7 +139,9 @@ Con FFmpeg en el PATH y una copia local autorizada del mismo video original:
 
 Abrir `evaluacion/cuadros/index.html` en el navegador. El primer número de
 cada imagen corresponde a `frame_index` en el CSV; el segundo identifica
-el cuadro en el original. La galería extrae los cuadros sin usar resultados
+el cuadro en el original. En «Ir al cuadro del clip» elegí el número del
+CSV. Usá «Anterior» y «Siguiente» debajo de la imagen para comparar cuadros
+consecutivos, o «Índice» para volver a la lista. La galería extrae los cuadros sin usar resultados
 del modelo y sin recortar ni bajar la resolución. No usa internet ni modifica
 el borrador. No se genera si el original no coincide por SHA-256 o faltan
 cuadros. Usar ventanas cortas: los PNG a resolución completa ocupan espacio.

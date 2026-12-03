@@ -15,12 +15,25 @@ def build_gallery(doc, key, images):
     source = doc["source"]
     offset = source["fixture_offset_frames"]
     cards = []
+    jump_links = []
+    last = start + len(images) - 1
     for index, name in enumerate(images, start):
         label = f"Cuadro {index} del clip · {offset + index} del original"
+        jump_links.append(f'<a href="#cuadro-{index}" aria-label="Ir al cuadro {index}">{index}</a>')
+        steps = []
+        if index > start:
+            steps.append(f'<a href="#cuadro-{index - 1}" aria-label="Cuadro anterior: {index - 1}">Anterior</a>')
+        if index < last:
+            steps.append(f'<a href="#cuadro-{index + 1}" aria-label="Cuadro siguiente: {index + 1}">Siguiente</a>')
+        step_links = ' · '.join(steps)
+        navigation = (
+            f'<nav aria-label="Navegación del cuadro {index}">{step_links} · <a href="#indice">Índice</a></nav>'
+            if steps else ''
+        )
         cards.append(
-            f'<figure id="cuadro-{index}"><a href="{name}">'
+            f'<figure id="cuadro-{index}" tabindex="-1"><a href="{name}">'
             f'<img src="{name}" alt="{label}, abrir imagen completa" loading="lazy"></a>'
-            f'<figcaption>{label}</figcaption></figure>'
+            f'<figcaption>{label}{navigation}</figcaption></figure>'
         )
     return f"""<!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -30,14 +43,22 @@ def build_gallery(doc, key, images):
 body{{margin:auto;max-width:1600px;padding:1rem;background:#101a26;color:#f3f7ff;font:1rem system-ui}}
 main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,32rem),1fr));gap:1rem}}
 figure{{margin:0;background:#1e3043;padding:.75rem;align-self:start}}
+figure:target{{outline:3px solid #94e0ff;outline-offset:-3px}}
+a{{color:#a8e7ff}} nav a{{display:inline-block;padding:.35rem .45rem}}
+.jump-links{{display:flex;flex-wrap:wrap;gap:.25rem;margin:.35rem 0 1rem}}
+.jump-links a{{min-width:2rem;text-align:center;background:#1e3043}}
 img{{display:block;width:100%;height:auto}}
-figcaption{{margin-top:.5rem}} code{{overflow-wrap:anywhere}} a:focus-visible{{outline:3px solid #94e0ff}}
+figcaption{{margin-top:.5rem}} code{{overflow-wrap:anywhere}} a:focus-visible,summary:focus-visible,figure:focus-visible{{outline:3px solid #94e0ff}}
 </style>
 <h1>Revisión de cuadros · 7Metros</h1>
 <p>{escape(str(source.get("video_name", "")), quote=True)} · {len(images)} cuadros sin predicciones ni etiquetas.</p>
 <p>En la planilla usá el primer número (cuadro del clip). Tocá una imagen para verla a tamaño completo.
 Esta galería no graba etiquetas y no es ground truth.</p>
 <p><small>Clave de la planilla: <code>{key}</code></small></p>
+<details id="indice" open>
+<summary>Ir al cuadro del clip</summary>
+<nav class="jump-links" aria-label="Índice de cuadros del clip">{''.join(jump_links)}</nav>
+</details>
 <main>{''.join(cards)}</main>
 </html>
 """

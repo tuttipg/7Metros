@@ -57,6 +57,26 @@ class RenderSemanticReviewTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             render(self.draft, self.video, self.target)
 
+    def test_gallery_navigation_preserves_clip_frame_numbers_and_bounds(self):
+        self.save_draft(start=1, stop=4)
+        page = render(self.draft, self.video, self.target).read_text(encoding="utf-8")
+        for index in range(1, 4):
+            self.assertIn(f'<a href="#cuadro-{index}" aria-label="Ir al cuadro {index}">{index}</a>', page)
+            self.assertIn(f'<figure id="cuadro-{index}" tabindex="-1">', page)
+        self.assertIn('href="#cuadro-2" aria-label="Cuadro siguiente: 2"', page)
+        self.assertIn('href="#cuadro-2" aria-label="Cuadro anterior: 2"', page)
+        self.assertIn('href="#indice">Índice</a>', page)
+        self.assertNotIn('href="#cuadro-0"', page)
+        self.assertNotIn('href="#cuadro-4"', page)
+        self.assertNotIn('<script', page)
+
+    def test_single_frame_has_index_but_no_previous_or_next(self):
+        self.save_draft(start=2, stop=3)
+        page = render(self.draft, self.video, self.target).read_text(encoding="utf-8")
+        self.assertIn('href="#cuadro-2" aria-label="Ir al cuadro 2"', page)
+        self.assertNotIn('Cuadro anterior', page)
+        self.assertNotIn('Cuadro siguiente', page)
+
     def test_wrong_original_rejected_before_output(self):
         self.save_draft()
         bad = self.base / "wrong.mp4"
