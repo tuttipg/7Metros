@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { matchDetailHref, matchListBackHref, matchRoundKey, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
+import { matchDetailHref, matchListBackHref, matchRoundKey, matchShareHref, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
 assert.deepEqual(readMatchListFilters('?estado=sin-resultado&club=24&orden=asc&jornada=15'), {
   status: 'Sin resultado', club: '24', order: 'asc', round: '15',
 });
@@ -35,4 +35,11 @@ assert.equal(matchListBackHref('https://example.test/partido.html?id=42&club=1&c
 assert.equal(matchRoundKey(4), '4');
 assert.equal(matchRoundKey(' 15 '), '15');
 for (const invalid of [false, null, 'Fecha 15', '01', '1e2', 1000]) assert.equal(matchRoundKey(invalid), 'sin-jornada');
-console.log('Match-list shareable filters: OK');
+const shared = new URL(matchShareHref('42', scope, detail.href + '&team=7&next=https://example.org#top'));
+assert.equal(shared.origin, detail.origin);
+assert.equal(shared.pathname, '/site/partido.html');
+assert.equal(shared.hash, '');
+assert.deepEqual(Object.fromEntries(shared.searchParams), { id: '42', ...scope });
+assert.equal(matchShareHref('0042', scope, detail.href), '');
+assert.equal(matchShareHref(42, scope, 'file:///tmp/partido.html'), '');
+console.log('Match-list shareable filters and match links: OK');

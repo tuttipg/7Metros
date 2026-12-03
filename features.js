@@ -8,6 +8,8 @@ import {
   normalizeText, bySpanishName, plural, safeHttpUrl
 } from './utils.js';
 import { matchUiStatus } from './match-freshness-core.mjs';
+import { matchShareHref } from './match-list-query.mjs';
+import { canonicalPositiveId, readRouteParam } from './route-id-core.mjs';
 import { clubBadge, icon } from './ui.js';
 
 const CATEGORY_ORDER = ['infantiles', 'menores', 'cadetes', 'juveniles', 'juniors', 'mayores'];
@@ -325,11 +327,43 @@ function participationPanel(rows, title, club, teamName) {
   return `<article class="card feature-panel participation-panel"><div class="feature-panel-head"><div>${clubBadge(club, true)}<div><span class="section-kicker">${esc(title)}</span><h2>${esc(teamName)}</h2></div></div><strong>${goals === null ? 'Goles pendientes' : `${goals} goles`}</strong></div><div class="table-scroll"><table class="data-table compact"><thead><tr><th>#</th><th>JUGADOR</th><th>POS.</th><th>G</th><th>2MIN</th><th>TA</th><th>TR</th></tr></thead><tbody>${rows.map(row => `<tr><td><span class="dorsal">${esc(row.number)}</span></td><td><a href="jugador.html?id=${row.playerId}"><b>${esc(row.playerName)}</b></a></td><td>${esc(row.position)}</td><td><b>${stat(row.goals)}</b></td><td>${stat(row.twoMin)}</td><td>${stat(row.yellow)}</td><td>${stat(row.red)}</td></tr>`).join('')}</tbody></table></div></article>`;
 }
 
+function bindMatchShare(root, href) {
+  const button = root.querySelector('#match-share-button');
+  if (!button) return;
+  const feedback = root.querySelector('#match-share-feedback');
+  const fallback = root.querySelector('#match-share-fallback');
+  const input = root.querySelector('#match-share-url');
+  input.value = href;
+  input.addEventListener('click', () => input.select());
+  let copying = false;
+  button.addEventListener('click', async () => {
+    if (copying) return;
+    copying = true;
+    feedback.textContent = '';
+    fallback.hidden = true;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(href);
+      feedback.textContent = 'Enlace copiado.';
+    } catch {
+      fallback.hidden = false;
+      feedback.textContent = 'No se pudo copiar automáticamente. Copiá el enlace del campo.';
+      if (button.isConnected) {
+        input.focus();
+        input.select();
+      }
+    } finally {
+      copying = false;
+    }
+  });
+}
+
 function renderMatchProfile() {
   if (pageFile() !== 'partido.html') return;
   const root = document.getElementById('match-detail');
   if (!root) return;
-  const id = Number(new URLSearchParams(location.search).get('id'));
+  const route = new URLSearchParams(location.search);
+  const id = canonicalPositiveId(readRouteParam(route, 'id'));
   const match = state.index.matchById.get(id);
   if (!match) return;
 
@@ -347,6 +381,11 @@ function renderMatchProfile() {
   const video = safeHttpUrl(match.videoUrl);
   const programacion = safeHttpUrl(match.raw?.programacion_pdf_url || match.raw?.programacion_url);
   const competition = homeTeam || awayTeam;
+  const requestedTeam = readRouteParam(route, 'team');
+  const validTeam = requestedTeam === null || [homeTeam, awayTeam].some(team => team && team.id === canonicalPositiveId(requestedTeam));
+  const scopeKeys = ['rama', 'categoria', 'division'];
+  const consistentScope = homeTeam && awayTeam && scopeKeys.every(key => homeTeam[key] && homeTeam[key] === awayTeam[key]);
+  const shareHref = validTeam && consistentScope ? matchShareHref(id, competition, location.href) : '';
   const status = matchUiStatus(match, localISODate());
 
   const header = document.querySelector('.page-header h1');
@@ -368,10 +407,18 @@ function renderMatchProfile() {
       <div class="pro-match-score"><strong>${match.status === 'Finalizado' ? `${match.homeScore}<i>–</i>${match.awayScore}` : 'VS'}</strong><span class="status-pill ${match.status === 'Finalizado' ? '' : 'gold'}" data-match-status data-status="${match.status}">${esc(status.label.toUpperCase())}</span></div>
       <div class="pro-match-team away">${clubBadge(awayClub)}<a href="${clubHref(awayRow)}">${esc(awayName)}</a>${awayTeam && teamCode(awayTeam) !== 'A' ? `<span class="team-code">${esc(teamCode(awayTeam))}</span>` : ''}</div>
     </section>
+    ${shareHref ? `<div class="match-share">
+      <button id="match-share-button" type="button" class="btn light">${icon('clipboard')}Copiar enlace del partido</button>
+      <p id="match-share-feedback" role="status"></p>
+      <label id="match-share-fallback" hidden>Enlace del partido
+        <input id="match-share-url" type="text" inputmode="url" readonly spellcheck="false">
+      </label>
+    </div>` : ''}
     <section class="source-grid">${sources}</section>
     ${match.notes ? `<section class="card match-note-feature"><span>${icon('info')}</span><p>${esc(match.notes)}</p></section>` : ''}
     <section class="match-participation-grid">${participationPanel(homeRows, 'LOCAL', homeClub, homeName)}${participationPanel(awayRows, 'VISITANTE', awayClub, awayName)}</section>
     <section class="card traceability-feature"><span>${icon('database')}</span><div><span class="section-kicker">TRAZABILIDAD</span><h2>Resultado → equipo → planilla → video</h2><p>La ficha separa lo confirmado de lo todavía no importado. Cuando la planilla digital esté disponible, 7Metros podrá enlazar jugadores, goles y sanciones con la fuente original y, más adelante, con eventos de video.</p></div></section>`;
+  bindMatchShare(root, shareHref);
 }
 
 function enhanceStandings() {

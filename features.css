@@ -59,3 +59,11 @@
   .pro-match-hero{grid-template-columns:1fr 82px 1fr;padding:18px 12px}.pro-match-context{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;text-align:center}.pro-match-team>.club-badge{width:58px!important;height:58px!important}.pro-match-team a{font-size:10px}.pro-match-score strong{font-size:30px}.source-grid{grid-template-columns:1fr}.match-participation-grid{grid-template-columns:1fr}
   .coverage-grid{grid-template-columns:1fr 1fr}.competition-summary-bar{overflow:auto}.competition-summary-bar span{white-space:nowrap}
 }
+
+
+.match-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 13px;min-width:0}
+.match-share .btn{min-height:44px;max-width:100%;white-space:normal}
+#match-share-feedback{margin:0;color:var(--muted);font-size:13px}
+#match-share-fallback{flex-basis:100%;min-width:0;font-size:13px}
+#match-share-url{display:block;min-height:44px;width:min(100%,37rem);box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #a3b3c3;border-radius:8px;background:#fff;color:#173958;font:inherit}
+.match-share :focus-visible{outline:2px solid #173958;outline-offset:2px}

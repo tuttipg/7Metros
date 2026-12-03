@@ -304,8 +304,46 @@ async function runDemo(cdp) {
   const detailPath = await evaluate(cdp, `document.querySelector('.match-link').getAttribute('href')`);
   await loadPage(cdp, '/' + detailPath, `document.querySelector('.pro-match-score strong')?.textContent === '23–23'`);
   assert.equal(await evaluate(cdp, `new URL(document.querySelector('#match-list-back').href).searchParams.has('id')`), false);
+  await cdp.send('Browser.grantPermissions', {
+    origin: `http://127.0.0.1:${PORT}`, permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'],
+  });
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 850, deviceScaleFactor: 1, mobile: false });
+  await evaluate(cdp, `document.querySelector('#match-share-button').click()`);
+  await waitForDemo(cdp, `document.querySelector('#match-share-feedback').textContent === 'Enlace copiado.'`,
+    'El escritorio debe confirmar una copia real al portapapeles');
+  const copy = await cdp.send('Runtime.evaluate', { expression: 'navigator.clipboard.readText()', awaitPromise: true, returnByValue: true });
+  const shared = new URL(copy.result.value);
+  assert.deepEqual(Object.fromEntries(shared.searchParams), { id: '43', rama: 'F', categoria: 'Mayores', division: '1º Division' });
+  assert.equal(await evaluate(cdp, `new URLSearchParams(location.search).get('club')`), '1',
+    'Copiar no debe cambiar los filtros en la ficha de origen');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 850, deviceScaleFactor: 1, mobile: true });
+  await cdp.send('Browser.resetPermissions');
+  await evaluate(cdp, `(() => {
+    // Headless Chrome can still allow sanitized clipboard writes after CDP permission denial.
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async () => { throw new DOMException('denied for this test', 'NotAllowedError'); },
+    } });
+    document.querySelector('#match-share-button').click();
+  })()`);
+  await waitForDemo(cdp, `!document.querySelector('#match-share-fallback').hidden &&
+    document.querySelector('#match-share-feedback').textContent.includes('No se pudo copiar')`,
+    'Al denegar el portapapeles, debe ofrecer una URL con selección manual');
+  const fallback = await evaluate(cdp, `(() => {
+    const input = document.querySelector('#match-share-url');
+    const button = document.querySelector('#match-share-button');
+    return { url: input.value, selected: document.activeElement === input &&
+      input.selectionStart === 0 && input.selectionEnd === input.value.length,
+      fits: document.documentElement.scrollWidth <= innerWidth + 1 && button.getBoundingClientRect().height >= 44 };
+  })()`);
+  assert.deepEqual(fallback, { url: shared.href, selected: true, fits: true });
+  await evaluate(cdp, `delete navigator.clipboard`);
   await evaluate(cdp, `document.querySelector('#match-list-back').click()`);
   await waitForDemo(cdp, listReady, 'Volver a partidos debe recuperar estado, club y orden sin depender de Atrás');
+  await loadPage(cdp, shared.pathname + shared.search, `document.querySelector('.pro-match-score strong')?.textContent === '23–23' &&
+    new URLSearchParams(document.querySelector('#match-list-back').search).get('rama') === 'F'`);
+  await loadPage(cdp, '/partido.html?id=999999', `document.querySelector('#match-detail .empty-state') &&
+    !document.querySelector('#match-share-button')`);
+  await loadPage(cdp, '/partidos.html?rama=F&estado=finalizados&club=1&orden=asc&jornada=1', listReady);
   await evaluate(cdp, `(() => {
     const round = document.querySelector('#match-round');
     round.value = '';

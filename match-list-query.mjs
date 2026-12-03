@@ -1,3 +1,5 @@
+import { canonicalPositiveId } from './route-id-core.mjs';
+
 const statuses = new Map([
   ['programados', 'Programado'], ['finalizados', 'Finalizado'], ['sin-resultado', 'Sin resultado'],
 ]);
@@ -55,4 +57,13 @@ export function matchListBackHref(currentHref, scope) {
   const current = new URL(currentHref);
   const url = new URL('partidos.html', current);
   return 'partidos.html' + withMatchListFilters(url.href, readMatchListFilters(current.search), scope).search;
+}
+
+// Build an absolute link from the current origin and fixed path, without list filters.
+export function matchShareHref(id, scope, currentHref) {
+  const matchId = canonicalPositiveId(id);
+  if (matchId === null) return '';
+  const current = new URL(currentHref);
+  if (!['http:', 'https:'].includes(current.protocol)) return '';
+  return new URL(matchDetailHref(matchId, {}, scope, current.href), current.href).href;
 }
