@@ -405,6 +405,37 @@ async function runDemo(cdp) {
     `document.querySelector('#standings-body')?.textContent.includes('Club Demo') &&
       !document.querySelector('#standings-rule section') &&
       [...document.querySelectorAll('#standings-body .standing-pos')].map(x => x.textContent).join(',') === '1,2'`);
+  for (const sample of [
+    { id: 41, team: 11, score: [27, 24], width: 320 },
+    { id: 43, team: 13, score: [23, 23], width: 390 },
+  ]) {
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: sample.width, height: 850, deviceScaleFactor: 1, mobile: true });
+    await loadPage(cdp, '/partido.html?id=' + sample.id + '&team=' + sample.team,
+      `document.querySelectorAll('.participation-panel .match-sheet-scroll').length === 2 &&
+        document.querySelector('.pro-match-score strong')?.textContent === '${sample.score.join('–')}'`);
+    const results = await evaluate(cdp, `[...document.querySelectorAll('.participation-panel .match-sheet-scroll')].map(sheet => {
+      const table = sheet.querySelector('table');
+      const bounds = sheet.getBoundingClientRect();
+      const hint = document.getElementById(sheet.getAttribute('aria-describedby'));
+      const goals = [...table.tBodies[0].rows].map(row => Number(row.cells[3].textContent));
+      sheet.scrollLeft = sheet.scrollWidth;
+      return {
+        goals: goals.reduce((sum, n) => sum + n, 0), rows: goals.length,
+        scrolls: sheet.scrollWidth > sheet.clientWidth && sheet.scrollLeft > 0,
+        endVisible: table.tHead.rows[0].cells[6].getBoundingClientRect().right <= bounds.right + 1,
+        playerPinned: table.tHead.rows[0].cells[1].getBoundingClientRect().left >= bounds.left - 1,
+        hint: Boolean(hint?.getClientRects().length), keyboard: sheet.tabIndex === 0,
+        pageFits: document.documentElement.scrollWidth <= innerWidth + 1 && scrollX === 0,
+      };
+    })`);
+    assert.deepEqual(results, sample.score.map(goals => ({ goals, rows: 7, scrolls: true, endVisible: true,
+      playerPinned: true, hint: true, keyboard: true, pageFits: true })),
+      'Planillas con totales correctos y scroll independiente en ' + sample.width + 'px');
+  }
+  await loadPage(cdp, '/partido.html?id=42&team=12',
+    `document.querySelector('.participation-panel')?.textContent.includes('Estadísticas pendientes')`);
+  assert.equal(await evaluate(cdp, `document.querySelectorAll('.participation-panel .match-sheet-scroll').length`), 0,
+    'Un partido sin resultado no muestra planillas de jugadores');
   const prefix = `http://127.0.0.1:${PORT}/`;
   assert.ok(cdp.requests.includes(prefix + 'preview-club-demo.svg'), 'El escudo ficticio válido se comprobó en Chrome');
   assert.ok(cdp.requests.includes(prefix + 'preview-missing-club-demo.svg'), 'El fallback debe cubrir una solicitud de imagen fallida');

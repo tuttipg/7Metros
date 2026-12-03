@@ -71,3 +71,40 @@
 .match-reset{min-height:44px;max-width:100%;white-space:normal}
 .match-reset[hidden]{display:none}
 .match-reset:focus-visible{outline:2px solid #173958;outline-offset:2px}
+
+/* Match sheets scroll independently instead of widening the page. */
+.match-participation-grid, .match-stats-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.participation-panel, .match-team-stats {
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+.match-sheet-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.match-sheet-scroll:focus-visible {
+  outline: 2px solid var(--navy-3);
+  outline-offset: 2px;
+}
+.match-sheet-scroll > .data-table.compact { min-inline-size: 34rem; }
+.match-sheet-scroll .data-table th, .match-sheet-scroll .data-table td { font-size: .875rem; }
+.match-sheet-scroll .data-table :is(th, td):nth-child(2) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  box-shadow: 1px 0 0 #dfe5ea;
+}
+.match-sheet-scroll .data-table th:nth-child(2) { background: var(--navy); }
+.match-sheet-scroll .data-table td:nth-child(2) { background: #fbfaf6; }
+.match-sheet-scroll .data-table td:nth-child(2) > a { display: block; max-inline-size: 8rem; overflow-wrap: anywhere; }
+.match-sheet-hint { display: none; margin: 0 0 .6rem; font-size: .875rem; color: var(--muted); }
+@container (width < 34rem) {
+  .match-sheet-hint { display: block; }
+}
+@media (max-width: 980px) {
+  .match-participation-grid, .match-stats-grid { grid-template-columns: minmax(0, 1fr); }
+}
