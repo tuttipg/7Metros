@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
 
@@ -75,6 +76,7 @@ if (USE_SAFE_PREVIEW) {
   });
 }
 
+const chromeProfile = await mkdtemp(join(tmpdir(), '7metros-browser-smoke-'));
 const chrome = spawn(findChrome(), [
   '--headless=new',
   '--no-sandbox',
@@ -84,7 +86,7 @@ const chrome = spawn(findChrome(), [
   ...(USE_DEMO ? ['--proxy-server=http://127.0.0.1:1'] : []),
   `--remote-debugging-port=${DEBUG_PORT}`,
   '--remote-debugging-address=127.0.0.1',
-  '--user-data-dir=/tmp/7metros-browser-smoke',
+  `--user-data-dir=${chromeProfile}`,
   'about:blank'
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
 
@@ -317,8 +319,10 @@ async function runDemo(cdp) {
 }
 
 async function runLive(cdp) {
-
-  const matchesResult = await loadPage(cdp, '/partidos.html',
+  const scope = { rama: 'M', categoria: 'Mayores', division: 'LHC Hipotecario Seguros' };
+  const scopedQuery = '?' + new URLSearchParams(scope);
+  const verifiedClubId = '14'; // N. S. de Luján in the public LHC fixture.
+  const matchesResult = await loadPage(cdp, '/partidos.html' + scopedQuery,
     `document.querySelector('#match-count')?.textContent?.trim() !== '—' && document.querySelector('.match-row')`);
   const matches = matchesResult.html;
   assert.match(matches, /<strong class="vs">VS<\/strong>/,
@@ -342,11 +346,12 @@ async function runLive(cdp) {
 
   const clubsResult = await loadPage(
     cdp,
-    '/clubes.html',
+    '/clubes.html' + scopedQuery,
     `document.querySelector('#club-count')?.textContent?.trim() !== '—' && document.querySelector('.club-card')`,
     `(() => {
-      const card = [...document.querySelectorAll('.club-card')]
-        .find(node => node.textContent.includes('Nuestra Señora de Luján'));
+      const cards = [...document.querySelectorAll('.club-card')];
+      const clubId = node => new URL(node.href, location.href).searchParams.get('id');
+      const card = cards.find(node => clubId(node) === ${JSON.stringify(verifiedClubId)});
       const badge = card?.querySelector('.club-badge');
       const img = badge?.querySelector('img');
       const fallback = badge?.querySelector(':scope > span');
@@ -355,18 +360,26 @@ async function runLive(cdp) {
         imagePresent: Boolean(img),
         imageLoaded: Boolean(img?.classList.contains('is-loaded')),
         imageOpacity: img ? getComputedStyle(img).opacity : null,
-        fallbackVisibility: getComputedStyle(fallback).visibility,
-        fallbackOpacity: getComputedStyle(fallback).opacity,
-        href: card?.getAttribute('href') || ''
+        fallbackVisibility: fallback ? getComputedStyle(fallback).visibility : null,
+        fallbackOpacity: fallback ? getComputedStyle(fallback).opacity : null,
+        href: card?.getAttribute('href') || '',
+        scope: {
+          rama: document.querySelector('#branch-select')?.value,
+          categoria: document.querySelector('#category-select')?.value,
+          division: document.querySelector('#division-select')?.value
+        },
+        cardIds: cards.map(clubId)
       };
     })()`
   );
   const clubs = clubsResult.html;
   assert.match(clubs, /Sin resultados verificados/,
     'Clubes sin resultados verificados deben comunicarlo en lugar de mostrar 0-0 derivados');
-  assert.match(clubs, /Nuestra Señora de Luján/,
-    'El club con logo legacy debe seguir visible aunque la imagen remota falle');
-  assert.equal(clubsResult.probe?.found, true, 'el club con logo legacy debe conservar un badge/fallback');
+  const clubProbe = clubsResult.probe;
+  assert.deepEqual(clubProbe?.scope, scope, 'El directorio debe respetar el alcance verificado');
+  assert.equal(clubProbe?.found, true,
+    `N. S. de Luján debe tener un badge/fallback en ese alcance (IDs visibles: ${clubProbe?.cardIds?.join(', ') || 'ninguno'})`);
+  console.log(`Clubes (${USE_SAFE_PREVIEW ? 'preview seguro' : 'servidor estático'}): ${JSON.stringify(clubProbe.scope)}; ${clubProbe.cardIds.length} clubes; Luján id=${verifiedClubId}.`);
   if (clubsResult.probe?.imagePresent && !clubsResult.probe?.imageLoaded) {
     assert.equal(clubsResult.probe.imageOpacity, '0',
       'un escudo remoto que todavía no cargó debe ser invisible');
@@ -432,14 +445,20 @@ async function runLive(cdp) {
   console.log('Browser smoke: Chrome Android viewport + Supabase read-only OK');
 }
 
+let cdp;
 try {
   await waitForDebugger();
-  const cdp = await createTab();
+  cdp = await createTab();
   if (USE_DEMO) await runDemo(cdp);
   else await runLive(cdp);
-  cdp.close();
 } finally {
-  chrome.kill('SIGTERM');
+  cdp?.close();
+  if (chrome.exitCode === null && chrome.signalCode === null) {
+    const exited = new Promise(resolve => chrome.once('close', resolve));
+    chrome.kill('SIGTERM');
+    await exited;
+  }
   if (previewProcess) previewProcess.kill('SIGTERM');
   else await new Promise(resolve => server.close(resolve));
+  await rm(chromeProfile, { recursive: true, force: true, maxRetries: 3 });
 }
