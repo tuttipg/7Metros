@@ -67,3 +67,7 @@
 #match-share-fallback{flex-basis:100%;min-width:0;font-size:13px}
 #match-share-url{display:block;min-height:44px;width:min(100%,37rem);box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #a3b3c3;border-radius:8px;background:#fff;color:#173958;font:inherit}
 .match-share :focus-visible{outline:2px solid #173958;outline-offset:2px}
+
+.match-reset{min-height:44px;max-width:100%;white-space:normal}
+.match-reset[hidden]{display:none}
+.match-reset:focus-visible{outline:2px solid #173958;outline-offset:2px}

@@ -323,6 +323,7 @@ function renderPartidos() {
   const order = document.getElementById('match-order');
   const roundSelect = document.getElementById('match-round');
   const count = document.getElementById('match-count');
+  const reset = document.getElementById('match-reset');
   const initial = root.dataset.filtersBound ? null : readMatchListFilters(location.search);
   const scopeBefore = root.dataset.scope;
   const scopeNow = JSON.stringify([state.filters.rama, state.filters.categoria, state.filters.division]);
@@ -361,6 +362,16 @@ function renderPartidos() {
   if (scopeBefore && scopeBefore !== scopeNow) syncMatchListUrl();
   if (!root.dataset.filtersBound) {
     root.dataset.filtersBound = '1';
+    reset?.addEventListener('click', () => {
+      for (const select of [status, clubSelect, roundSelect]) {
+        if (select) select.value = '';
+      }
+      if (order) order.value = 'desc';
+      // Keep keyboard focus inside the toolbar when the reset button disappears.
+      status?.focus();
+      syncMatchListUrl();
+      renderPartidos();
+    });
     for (const el of [status, clubSelect, roundSelect, order]) {
       el?.addEventListener('change', () => {
         syncMatchListUrl();
@@ -375,6 +386,7 @@ function renderPartidos() {
     (!clubId || m.homeClubId === clubId || m.awayClubId === clubId) &&
     (!roundValue || matchRoundKey(m.round) === roundValue));
   const dir = order?.value || 'desc';
+  if (reset) reset.hidden = !(statusValue || clubId || roundValue || dir !== 'desc');
   matches.sort((a,b) => dir === 'asc' ? `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`) : `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`));
   if (count) count.textContent = plural(matches.length, 'partido', 'partidos');
   const listFilters = { status: statusValue, club: clubSelect?.value || '', round: roundValue, order: dir };

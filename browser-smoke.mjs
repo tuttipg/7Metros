@@ -365,10 +365,28 @@ async function runDemo(cdp) {
   await loadPage(cdp, '/partido.html?id=46&rama=F',
     `document.querySelector('[data-match-status]')?.textContent === 'SIN RESULTADO' &&
       document.querySelector('.pro-match-score strong')?.textContent === 'VS'`);
-  await loadPage(cdp, '/partidos.html?rama=F&jornada=15',
+  await loadPage(cdp, '/partidos.html?rama=F&categoria=Mayores&division=1%C2%BA+Division&jornada=15&estado=finalizados&club=1&orden=asc',
     `document.querySelector('#match-round')?.value === '15' &&
+      document.querySelector('#match-count')?.textContent === '0 partidos' &&
       document.querySelectorAll('.match-row').length === 0 &&
       document.querySelector('#matches-list')?.textContent.includes('No hay encuentros cargados para esta jornada')`);
+  assert.ok(await evaluate(cdp, `(() => {
+    const reset = document.querySelector('#match-reset');
+    return !reset.hidden && reset.getBoundingClientRect().height >= 44 &&
+      document.documentElement.scrollWidth <= innerWidth + 1 &&
+      document.querySelector('#match-count').getAttribute('role') === 'status';
+  })()`), 'La recuperación tiene un blanco táctil y anuncia el número de partidos');
+  await evaluate(cdp, `document.querySelector('#match-reset').focus()`);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 });
+  await waitForDemo(cdp, `document.querySelectorAll('.match-row').length > 0 &&
+    document.querySelector('#match-count').textContent !== '0 partidos' &&
+    getComputedStyle(document.querySelector('#match-reset')).display === 'none' && document.activeElement?.id === 'match-status' &&
+    document.querySelector('#match-status').value === '' && document.querySelector('#match-club').value === '' &&
+    document.querySelector('#match-round').value === '' && document.querySelector('#match-order').value === 'desc'`,
+  'Limpiar filtros debe recuperar los partidos con el teclado sin perder el foco');
+  assert.deepEqual(await evaluate(cdp, `Object.fromEntries(new URLSearchParams(location.search))`),
+    { rama: 'F', categoria: 'Mayores', division: '1º Division' });
   await loadPage(cdp, '/clubes.html?rama=F', `(() => {
     const badges = [...document.querySelectorAll('.club-card .club-badge')];
     const valid = badges.find(b => b.querySelector('span')?.textContent === 'HZ');
