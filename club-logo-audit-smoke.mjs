@@ -52,6 +52,21 @@ assert.throws(() => auditClubLogos([{ id: '01', nombre: 'Club' }]), /ID entero p
 assert.throws(() => auditClubLogos([{ id: 1, nombre: 'Club', logo_url: 123 }]), /logo_url/);
 assert.throws(() => auditClubLogos(clubs, [{ ...observations[0], observed_at: '2026-02-30T17:00:00.000Z' }]), /observed_at/);
 assert.throws(() => auditClubLogos(clubs, [{ ...observations[0], evidence_ref: 'https://example.test/private' }]), /evidence_ref/);
+const overlap = auditClubLogos([
+  { id: 13, nombre: 'Segundo', logo_url: current },
+  { id: 12, nombre: 'Primero', logo_url: ' ' + current + ' ' },
+  { id: 14, nombre: 'Otra URL', logo_url: current + '&variation=1' },
+  { id: 21, nombre: 'Otro segundo', logo_url: https('shared.png') },
+  { id: 22, nombre: 'Otro primero', logo_url: https('shared.png') },
+  { id: 31, nombre: 'Sin escudo 1', logo_url: null },
+  { id: 32, nombre: 'Sin escudo 2', logo_url: null },
+  { id: 41, nombre: 'Inválida 1', logo_url: 'not a URL' },
+  { id: 42, nombre: 'Inválida 2', logo_url: 'not a URL' },
+], [obs(12, current, 'loaded'), obs(13, current, 'load_error')]);
+assert.deepEqual(overlap.shared_configured_url_groups, [[12, 13], [21, 22]]);
+assert.deepEqual(overlap.rows.slice(0, 2).map(row => row.status), ['observed_loaded', 'observed_load_error']);
+assert.doesNotMatch(JSON.stringify(overlap), /not-for-the-report|variation=1/);
+
 const inputs = new Map([['clubs.json', clubs], ['evidence.json', observations]]);
 const read = async path => JSON.stringify(inputs.get(path));
 assert.deepEqual(JSON.parse(await runClubLogoAudit(['clubs.json', 'evidence.json'], read)), report);

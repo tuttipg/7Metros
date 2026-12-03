@@ -39,6 +39,7 @@ Usá `loaded` cuando el navegador haya pintado la imagen y `load_error` cuando h
 - `not_observed`: HTTPS sintácticamente válido sin una observación que coincida con la URL actual. `observed_load_error` y `observed_loaded` indican el resultado de las observaciones aportadas.
 - `conflicting_observations`: hay carga y fallo observados para el mismo URL; volver a medir y documentar el contexto antes de decidir. Las fechas no convierten una observación en verificación oficial.
 - Los clubes fuera del export y las evidencias de URLs antiguas se contabilizan por separado, sin reasignar resultados. El reporte no vuelve a imprimir URLs ni parámetros: muestra host y hash SHA-256 del valor configurado (sin espacios de borde). El ID permite buscar la URL en el export original.
+- **Misma URL en varios clubes**: el JSON lista grupos de IDs en `shared_configured_url_groups` y el HTML muestra los nombres. Se comparan hashes de URLs válidas exactamente iguales (sin espacios de borde). No se comparan imágenes: una URL compartida puede ser un placeholder legítimo o una atribución para revisar, aun cuando cargue. Los estados de carga no cambian.
 - La selección de un posible reemplazo oficial, verificación de procedencia y revisión antes de una escritura pertenecen al flujo FEMEBAL SAFE/DRY RUN, no a este informe.
 
 Los resultados describen **el export y las observaciones suministradas**, no la base en vivo.

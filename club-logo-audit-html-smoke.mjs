@@ -48,6 +48,19 @@ assert.throws(() => renderClubLogoAuditHtml(inconsistent), /evidencia no coincid
 const unsafeHost = structuredClone(report);
 unsafeHost.rows.find(row => row.id === 17).host = 'https://bad.example.test/?token=drop';
 assert.doesNotMatch(renderClubLogoAuditHtml(unsafeHost), /bad\.example\.test|token=drop/);
+const shared = auditClubLogos([
+  { id: 99, nombre: 'Segundo & Club', logo_url: src(17) },
+  { id: 17, nombre: 'Primero <Club>', logo_url: src(17) },
+  { id: 2, nombre: 'Tercero', logo_url: src(2) },
+]);
+const sharedHtml = renderClubLogoAuditHtml(shared);
+assert.match(sharedHtml, /Misma URL configurada en varios clubes \(1\)/);
+assert.match(sharedHtml, /Primero &lt;Club&gt; <code>#17<\/code> · Segundo &amp; Club <code>#99<\/code>/);
+assert.doesNotMatch(sharedHtml, /never-print-this|https?:\/\//i);
+assert.doesNotMatch(html, /id="shared-urls-title"/);
+// Older audit JSON has the same fingerprints and remains printable.
+delete shared.shared_configured_url_groups;
+assert.equal(renderClubLogoAuditHtml(shared), sharedHtml);
 assert.equal(await runClubLogoAuditHtml(['audit.json'], async () => JSON.stringify(report)), html);
 await assert.rejects(runClubLogoAuditHtml([], async () => '{}'), /Uso/);
 await assert.rejects(runClubLogoAuditHtml(['--online'], async () => '{}'), /Uso/);

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sharedLogoUrlGroups } from './club-logo-audit.mjs';
 
 const categories = [
   ['missing', 'Falta una URL', 'Buscar una fuente oficial y conservar las iniciales mientras no se confirme.'],
@@ -90,6 +91,17 @@ function rowHtml(row) {
     + '</th><td>' + html(host) + '</td><td>' + evidence + '</td></tr>';
 }
 
+function sharedUrlReview(rows) {
+  const groups = sharedLogoUrlGroups(rows);
+  if (!groups.length) return '';
+  const clubs = new Map(rows.map(row => [row.id, row.nombre]));
+  return '<section class="review shared-urls" aria-labelledby="shared-urls-title">'
+    + '<h2 id="shared-urls-title">Misma URL configurada en varios clubes (' + groups.length + ')</h2>'
+    + '<p>Revisá la atribución aunque la imagen cargue. Compartir URL no prueba que un escudo sea incorrecto.</p>'
+    + '<ol>' + groups.map(ids => '<li>' + ids.map(id => html(clubs.get(id)) + ' <code>#' + id + '</code>').join(' · ') + '</li>').join('')
+    + '</ol></section>';
+}
+
 export function renderClubLogoAuditHtml(report) {
   const { grouped, ignored } = validate(report);
   const summary = categories.map(([status, title]) => (
@@ -135,6 +147,7 @@ export function renderClubLogoAuditHtml(report) {
     '<p>Observaciones ignoradas: <strong>' + html(ignored.stale_or_ineligible_url)
     + '</strong> para URLs viejas o no elegibles, <strong>' + html(ignored.unknown_club)
     + '</strong> para clubes fuera del export.</p>',
+    sharedUrlReview(report.rows),
     sections || '<p>No hay clubes en este export.</p>',
     '</main></body></html>\n',
   ].join('\n');

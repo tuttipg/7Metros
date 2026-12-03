@@ -54,6 +54,20 @@ function classifyUrl(raw) {
   }
 }
 
+// Exact configured URL matches; do not infer the image, attribution, or a replacement.
+export function sharedLogoUrlGroups(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const fingerprint = row.fingerprint_sha256;
+    if (typeof fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(fingerprint)
+      || row.status === 'missing' || row.status === 'invalid_url') continue;
+    if (!groups.has(fingerprint)) groups.set(fingerprint, []);
+    groups.get(fingerprint).push(row.id);
+  }
+  return [...groups.values()].filter(ids => ids.length > 1)
+    .map(ids => ids.sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]);
+}
+
 export function auditClubLogos(clubs, observations = []) {
   if (!Array.isArray(clubs) || !Array.isArray(observations)) {
     throw new TypeError('Los clubes y las observaciones deben ser arrays JSON');
@@ -122,6 +136,7 @@ export function auditClubLogos(clubs, observations = []) {
     mode: 'offline_no_writes',
     total: rows.length,
     counts,
+    shared_configured_url_groups: sharedLogoUrlGroups(rows),
     ignored_observations: { stale_or_ineligible_url: staleObservations, unknown_club: unknownClubObservations },
     rows,
   };
