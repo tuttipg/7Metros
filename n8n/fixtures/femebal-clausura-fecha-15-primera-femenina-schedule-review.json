@@ -1,0 +1,106 @@
+{
+  "status": "PUBLIC_SCHEDULE_REVIEW_ONLY",
+  "write_enabled": false,
+  "import_eligible": false,
+  "official_match_ids_verified": false,
+  "season": "2026-clausura",
+  "category": "Mayores",
+  "division": "1º Division",
+  "branch": "F",
+  "round": 15,
+  "source": {
+    "schedule_url": "https://femebal.com/wp-content/uploads/2026/11/Fecha-15-Sabado-21-CA.pdf",
+    "schedule_sha256": "b7aa703b0507c9d5fcba7ab11c4affd121c2ffd2737d2160535c15f923c1b2e4",
+    "tracker_url": "https://www.femebal.com/tournament-tracker/RUdVX3Rkfl0%3D"
+  },
+  "fixtures": [
+    {
+      "date": "2026-11-21",
+      "time": "18:00",
+      "home": "C.A. Temperley",
+      "away": "A.A. Argentinos Juniors B",
+      "schedule_page": 1,
+      "pdf_home": "C.A. Temperley",
+      "pdf_away": "A.A. Argentinos Juniors",
+      "pdf_home_comparison": "same_label",
+      "pdf_away_comparison": "tracker_suffix_absent_in_pdf"
+    },
+    {
+      "date": "2026-11-21",
+      "time": "19:45",
+      "home": "S.A.G. Villa Ballester B",
+      "away": "S.E.C.L.A.",
+      "schedule_page": 16,
+      "pdf_home": "S.A.G. Villa Ballester",
+      "pdf_away": "S.E.C.L.A.",
+      "pdf_home_comparison": "tracker_suffix_absent_in_pdf",
+      "pdf_away_comparison": "same_label"
+    },
+    {
+      "date": "2026-11-21",
+      "time": "19:45",
+      "home": "Ateneo Don Bosco",
+      "away": "Muñiz Handball",
+      "schedule_page": 1,
+      "pdf_home": "Ateneo Don Bosco",
+      "pdf_away": "Muniz Handball",
+      "pdf_home_comparison": "same_label",
+      "pdf_away_comparison": "same_label"
+    },
+    {
+      "date": "2026-11-21",
+      "time": "16:45",
+      "home": "Municipalidad de Vicente López B",
+      "away": "C.A. Talleres",
+      "schedule_page": 12,
+      "pdf_home": "Municipalidad de Vicente Lopez",
+      "pdf_away": "C.A. Talleres",
+      "pdf_home_comparison": "tracker_suffix_absent_in_pdf",
+      "pdf_away_comparison": "same_label"
+    },
+    {
+      "date": "2026-11-21",
+      "time": "16:15",
+      "home": "C. A. All Boys",
+      "away": "San Fernando Handball",
+      "schedule_page": 17,
+      "pdf_home": "C. A. All Boys",
+      "pdf_away": "San Fernando Handball",
+      "pdf_home_comparison": "same_label",
+      "pdf_away_comparison": "same_label"
+    },
+    {
+      "date": "2026-11-21",
+      "time": "18:00",
+      "home": "Sagrado Corazón",
+      "away": "Dorrego Handball B",
+      "schedule_page": 9,
+      "pdf_home": "Sagrado Corazon",
+      "pdf_away": "Dorrego Handball",
+      "pdf_home_comparison": "same_label",
+      "pdf_away_comparison": "tracker_suffix_absent_in_pdf"
+    },
+    {
+      "date": "2026-11-21",
+      "time": "18:00",
+      "home": "S.A.G. Polvorines",
+      "away": "C.S. y C. Deportivo Laferrere",
+      "schedule_page": 15,
+      "pdf_home": "S.A.G. Polvorines",
+      "pdf_away": "C.S. y C. Deportivo Laferrere",
+      "pdf_home_comparison": "same_label",
+      "pdf_away_comparison": "same_label"
+    },
+    {
+      "date": "2026-11-21",
+      "time": "18:00",
+      "home": "Ferro Carril Oeste C",
+      "away": "A.F.A.L.P.",
+      "schedule_page": 7,
+      "pdf_home": "Ferro Carril Oeste",
+      "pdf_away": "A.F.A.L.P.",
+      "pdf_home_comparison": "tracker_suffix_absent_in_pdf",
+      "pdf_away_comparison": "same_label"
+    }
+  ]
+}

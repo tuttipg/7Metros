@@ -21,3 +21,16 @@ Las 41 filas devueltas están en estado `programado` y tienen ambos goles nulos.
 El [adaptador nativo](./femebal-native-fixture-review.md) leyó los 41 partidos de la división, convirtió 20 y excluyó 21 por `ambiguous_team_label` (la etiqueta local no conserva una identificación inequívoca del equipo). Las ocho observaciones terminaron en `no_exact_match`. La ausencia de filas del 21/11 está comprobada por separado, antes del adaptador: no es consecuencia del filtro de nombres. Las pruebas locales del adaptador y del cotejo pasaron.
 
 **Orden para un siguiente DRY RUN:** primero preparar la cobertura faltante de calendario con fecha, categoría, rama, división y equipos oficiales con sus sufijos. Luego comprobar identidad estable y cruce con filas internas. Solo después revisar marcadores y planillas. Ni una coincidencia de nombres ni el rótulo repetido `Partido: 15` habilitan una importación. No se propusieron escrituras.
+
+## Paquete de calendario para revisar
+
+Quedaron [ocho filas de calendario](../n8n/fixtures/femebal-clausura-fecha-15-primera-femenina-schedule-review.json) con horario y página de la programación, y el nombre completo de la fila del TournamentTracker. En cinco cruces el PDF omite un sufijo B/C; se conserva el del tracker y se anota la diferencia. El paquete no contiene árbitros, marcadores, claves de partido ni filas para insertar. Solo permite revisar el calendario faltante, sin dar por resuelta la identidad de los equipos.
+
+Para reproducir, con `pdftotext` instalado y una copia local de la programación oficial citada arriba:
+
+```sh
+node n8n/femebal-fecha15-schedule-review.mjs ruta/Fecha-15-Sabado-21-CA.pdf
+node n8n/femebal-fecha15-schedule-review-smoke.mjs
+```
+
+El primer comando no hace pedidos de red. Requiere el SHA-256 verificado y bloquea toda la salida si falta una fila, la localía no coincide o un cruce resulta ambiguo. Cualquier versión editorial nueva del PDF necesita revisión aparte.
