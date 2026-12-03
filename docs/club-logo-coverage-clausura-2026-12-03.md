@@ -18,3 +18,16 @@ El informe encontró **una URL exacta compartida** entre dos filas públicas: ID
 - No se conservaron las URLs, la clave pública, el export ni imágenes. No se hizo GET a los escudos, no se consultaron jugadores y no se actualizó ningún registro.
 
 Próximo paso: corroborar la identidad de ambos IDs con una fuente oficial y probar el render de URLs ya configuradas por separado. Por ahora, conservar las iniciales donde falte imagen y no reemplazar ni fusionar clubes.
+
+## Revisión de identidad de los dos «Huracán»
+
+Un GET adicional al catálogo público de `equipos` devolvió 20 filas completas para `temporada_id=eq.3` y `club_id=in.(51,61)`. Las dos filas de club tienen alcances deportivos distintos, sin superposición en rama, categoría y división:
+
+| ID en 7Metros | Equipos en la temporada | Mayores femeninas en 7Metros | Etiqueta compatible en la programación de FEMEBAL |
+|---|---:|---|---|
+| 51 | 14 | Liga de Honor Plata y 3.ª | DB Handball Huracán de San Justo |
+| 61 | 6 | 2.ª | C. A. Huracán |
+
+En la [programación del 23/11, página 1](https://femebal.com/wp-content/uploads/2026/11/Programacion-Lunes-23.pdf#page=1), FEMEBAL distingue al equipo de San Justo en 3.ª y a C. A. Huracán en 2.ª. En [la programación de fecha 13, página 13](https://femebal.com/wp-content/uploads/2026/11/Fecha-13-Sabado.pdf#page=13), el nombre de San Justo figura también en Honor Plata. Por separado, el [sitio oficial de C. A. Huracán](https://cahuracan.com/actividades/handball-femenino) identifica su actividad con el club de Parque Patricios.
+
+**Inferencia para revisar:** el ID 51 es candidato a corresponder al equipo de San Justo y el 61 al de Parque Patricios. La diferencia entre las dos etiquetas es comprobable en el calendario, pero el vínculo con los IDs internos se infiere de sus competencias y no cuenta con un ID oficial cruzado. No fusionar las filas ni considerar la URL compartida como evidencia de identidad. Antes de reemplazar el escudo, confirmar el vínculo con identificadores oficiales y la procedencia y permiso de la imagen. No se cambiaron nombres, escudos ni asignaciones.
