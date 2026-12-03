@@ -2,6 +2,8 @@ import { SEASON_ID } from './config.js';
 import { readRouteParam } from './route-id-core.mjs';
 import { state, getClub, getMatch } from './store.js';
 import { renderCurrentPage } from './pages.js';
+import { enhanceCurrentPage } from './features.js';
+import { enhanceMatchFreshness } from './match-freshness.js';
 import { renderCompetitionBar } from './ui.js';
 import { resolveScopedRouteContext } from './scoped-route-core.mjs';
 
@@ -40,8 +42,9 @@ function renderRouteError(root, title, text, choices = [], entityId = null) {
     return `<a class="btn light" href="${esc(href.pathname + href.search)}">${esc(teamLabel(team))}</a>`;
   }).join('');
 
-  const fallback = document.body.dataset.page === 'clubes' ? 'clubes.html' : 'partidos.html';
-  root.innerHTML = `<div class="empty-state"><b>${esc(title)}</b><p>${esc(text)}</p>${choiceLinks ? `<div class="section-foot-actions">${choiceLinks}</div>` : `<a class="btn light" href="${fallback}">Volver</a>`}</div>`;
+  const fallback = document.body.dataset.page === 'clubes' ? 'clubes.html'
+    : document.getElementById('match-list-back')?.getAttribute('href') || 'partidos.html';
+  root.innerHTML = `<div class="empty-state"><b>${esc(title)}</b><p>${esc(text)}</p>${choiceLinks ? `<div class="section-foot-actions">${choiceLinks}</div>` : `<a class="btn light" href="${esc(fallback)}">Volver</a>`}</div>`;
 }
 
 function applyTeamContext(teamId, entityId) {
@@ -61,6 +64,8 @@ function applyTeamContext(teamId, entityId) {
 
   renderCompetitionBar();
   renderCurrentPage();
+  enhanceCurrentPage();
+  enhanceMatchFreshness();
   return true;
 }
 

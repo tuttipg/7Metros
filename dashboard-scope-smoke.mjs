@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const pages = fs.readFileSync(new URL('./pages.js', import.meta.url), 'utf8');
@@ -125,5 +126,66 @@ assert.match(topDivision[1], /lh\[cd\]/, 'Liga de Honor debe reconocer LHC/LHD')
 assert.match(index, /id="data-health-scheduled">—<\/b><small>sin resultado<\/small>/, 'Dashboard: los no finalizados no siempre están programados (pueden estar suspendidos o cancelados)');
 assert.match(pages, /const withoutResult = Math\.max\(0, matches - finished\)/, 'Dashboard: mostrar partidos sin resultado, no inferir estado programado');
 assert.doesNotMatch(index, /id="data-health-scheduled">—<\/b><small>programados<\/small>/, 'Dashboard: no etiquetar todo partido sin resultado como programado');
+
+
+// Exercise the actual bootstrap with independent, controlled summary/detail
+// promises so both network completion orders are checked without live data.
+const autoStart = script.match(/async function autoStart\(\) \{[\s\S]+$/)?.[0];
+assert.ok(autoStart);
+const injectedStart = autoStart.replace(/await Promise\.all\(\[[\s\S]*?\]\);/, 'fakeModules;');
+assert.notEqual(injectedStart, autoStart);
+function bootstrapHarness() {
+  let resolveSummary, rejectDetail;
+  const summary = new Promise(resolve => { resolveSummary = resolve; });
+  const detail = new Promise((_, reject) => { rejectDetail = reject; });
+  const elements = {
+    'data-health-label': { textContent: 'Conectando…' },
+    'data-health-meta': { textContent: 'Cargando la cobertura disponible' }
+  };
+  const noop = () => {};
+  const fakeModules = [
+    { state: { loaded: false }, loadData: () => detail },
+    { renderShell: noop, initSettingsPage: noop, initReports: noop, renderLoadingStatus: noop, renderErrorStatus: noop },
+    { renderDashboardSummary: () => {
+      elements['data-health-label'].textContent = '12 partidos cargados';
+      elements['data-health-meta'].textContent = 'cargando calendario…';
+    }},
+    {}, {}, { loadGlobalSummaryFast: () => summary },
+  ];
+  const ready = vm.runInNewContext(injectedStart + '\nautoStart()', {
+    fakeModules, disposeBootstrapMenu: noop,
+    console: { error: noop },
+    showBootstrapError: error => { throw error; },
+    document: {
+      body: { dataset: { page: 'inicio' }, setAttribute: noop, removeAttribute: noop },
+      getElementById: id => elements[id] ?? null,
+      addEventListener: noop,
+    },
+  });
+  return { resolveSummary, rejectDetail, ready, elements };
+}
+
+const noData = bootstrapHarness();
+noData.rejectDetail(Error('offline'));
+await noData.ready;
+assert.equal(noData.elements['data-health-label'].textContent, 'Datos no disponibles');
+assert.match(noData.elements['data-health-meta'].textContent, /reintentar/);
+noData.resolveSummary(null);
+
+const fastSummary = bootstrapHarness();
+fastSummary.resolveSummary({});
+await Promise.resolve();
+fastSummary.rejectDetail(Error('detail failed'));
+await fastSummary.ready;
+assert.equal(fastSummary.elements['data-health-label'].textContent, '12 partidos cargados');
+assert.match(fastSummary.elements['data-health-meta'].textContent, /no se pudo cargar el calendario/);
+
+const slowSummary = bootstrapHarness();
+slowSummary.rejectDetail(Error('detail failed'));
+await slowSummary.ready;
+slowSummary.resolveSummary({});
+await Promise.resolve();
+assert.equal(slowSummary.elements['data-health-label'].textContent, '12 partidos cargados');
+assert.match(slowSummary.elements['data-health-meta'].textContent, /no se pudo cargar el calendario/);
 
 console.log('Dashboard scope smoke test: OK');

@@ -109,3 +109,22 @@ export function sortStandingsOlympic(clubs, matches = []) {
   }
   return ordered;
 }
+
+
+// Clausura 2026: the official two-team first-place playoff is outside the
+// statistical ranking. This does not infer a playoff date, result or champion.
+export const CLAUSURA_2026_PLAYOFF_SOURCE = 'https://femebal.com/wp-content/uploads/2026/11/Adenda-Sistema-de-Desempate-Clausura-2026-actualizada.pdf';
+
+export function firstPlacePlayoffRule(standings, { seasonId, rama, categoria, division } = {}) {
+  if (seasonId !== 3 || !['F', 'M'].includes(rama) || categoria !== 'Mayores' ||
+      !['Liga de Honor Plata', '1º Division'].includes(division)) {
+    return { applies: false, tiedForFirst: false };
+  }
+  const topPoints = standings[0]?.points;
+  const leaders = standings.filter(row => row.points === topPoints);
+  return {
+    applies: true,
+    tiedForFirst: Number.isFinite(topPoints) && leaders.length === 2 &&
+      leaders.every(row => Number.isInteger(row.played) && row.played > 0),
+  };
+}

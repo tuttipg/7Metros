@@ -59,3 +59,52 @@
   .pro-match-hero{grid-template-columns:1fr 82px 1fr;padding:18px 12px}.pro-match-context{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;text-align:center}.pro-match-team>.club-badge{width:58px!important;height:58px!important}.pro-match-team a{font-size:10px}.pro-match-score strong{font-size:30px}.source-grid{grid-template-columns:1fr}.match-participation-grid{grid-template-columns:1fr}
   .coverage-grid{grid-template-columns:1fr 1fr}.competition-summary-bar{overflow:auto}.competition-summary-bar span{white-space:nowrap}
 }
+
+
+.match-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 13px;min-width:0}
+.match-share .btn{min-height:44px;max-width:100%;white-space:normal}
+#match-share-feedback{margin:0;color:var(--muted);font-size:13px}
+#match-share-fallback{flex-basis:100%;min-width:0;font-size:13px}
+#match-share-url{display:block;min-height:44px;width:min(100%,37rem);box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #a3b3c3;border-radius:8px;background:#fff;color:#173958;font:inherit}
+.match-share :focus-visible{outline:2px solid #173958;outline-offset:2px}
+
+.match-reset{min-height:44px;max-width:100%;white-space:normal}
+.match-reset[hidden]{display:none}
+.match-reset:focus-visible{outline:2px solid #173958;outline-offset:2px}
+
+/* Match sheets scroll independently instead of widening the page. */
+.match-participation-grid, .match-stats-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.participation-panel, .match-team-stats {
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+.match-sheet-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.match-sheet-scroll:focus-visible {
+  outline: 2px solid var(--navy-3);
+  outline-offset: 2px;
+}
+.match-sheet-scroll > .data-table.compact { min-inline-size: 34rem; }
+.match-sheet-scroll .data-table th, .match-sheet-scroll .data-table td { font-size: .875rem; }
+.match-sheet-scroll .data-table :is(th, td):nth-child(2) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  box-shadow: 1px 0 0 #dfe5ea;
+}
+.match-sheet-scroll .data-table th:nth-child(2) { background: var(--navy); }
+.match-sheet-scroll .data-table td:nth-child(2) { background: #fbfaf6; }
+.match-sheet-scroll .data-table td:nth-child(2) > a { display: block; max-inline-size: 8rem; overflow-wrap: anywhere; }
+.match-sheet-hint { display: none; margin: 0 0 .6rem; font-size: .875rem; color: var(--muted); }
+@container (width < 34rem) {
+  .match-sheet-hint { display: block; }
+}
+@media (max-width: 980px) {
+  .match-participation-grid, .match-stats-grid { grid-template-columns: minmax(0, 1fr); }
+}
