@@ -232,11 +232,23 @@ async function autoStart() {
     ui.renderLoadingStatus();
     document.body.setAttribute('aria-busy', 'true');
 
+    let detailFailed = false;
+    let summaryRendered = false;
+    const markDashboardDetailUnavailable = () => {
+      const label = document.getElementById('data-health-label');
+      const meta = document.getElementById('data-health-meta');
+      if (label && !summaryRendered) label.textContent = 'Datos no disponibles';
+      if (meta) meta.textContent = summaryRendered
+        ? 'El resumen está disponible, pero no se pudo cargar el calendario.'
+        : 'No se pudo consultar la cobertura. Podés reintentar la carga.';
+    };
     if (document.body.dataset.page === 'inicio' && typeof api.loadGlobalSummaryFast === 'function') {
       api.loadGlobalSummaryFast()
         .then(summary => {
           if (summary && !store.state.loaded && typeof pages.renderDashboardSummary === 'function') {
             pages.renderDashboardSummary(summary, { loadingDetail: true });
+            summaryRendered = true;
+            if (detailFailed) markDashboardDetailUnavailable();
           }
         })
         .catch(() => {});
@@ -253,6 +265,8 @@ async function autoStart() {
       ui.renderSuccessStatus();
     } catch (error) {
       console.error('7Metros: error cargando datos', error);
+      detailFailed = true;
+      markDashboardDetailUnavailable();
       ui.renderErrorStatus(error);
     } finally {
       document.body.removeAttribute('aria-busy');

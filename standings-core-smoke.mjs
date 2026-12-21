@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { sortStandingsOlympic } from './standings-core.mjs';
+import { firstPlacePlayoffRule, hasVerifiedStandings, sortStandingsOlympic } from './standings-core.mjs';
 
 const clubs = [
   { teamId: 1, name: 'A', points: 20, gd: -5, gf: 100, ga: 105 },
@@ -45,4 +45,22 @@ assert.deepEqual(
   'Sin partidos entre empatados debe usarse el criterio general disponible'
 );
 
+// Sin resultados finales no hay ranking, aunque haya clubes y partidos programados.
+assert.equal(hasVerifiedStandings([]), false);
+assert.equal(hasVerifiedStandings([{ played: 0, points: 0 }, { played: 0, points: 0 }]), false);
+assert.equal(hasVerifiedStandings([{ played: 0 }, { played: 1, points: 3 }]), true);
+assert.equal(hasVerifiedStandings([{ played: '1' }]), false, 'No inferir resultados de datos sin normalizar');
+
 console.log('✓ standings-core-smoke: desempate olímpico y fallback general OK');
+
+const firstTie = [{ points: 24, played: 8 }, { points: 24, played: 8 }, { points: 22, played: 8 }];
+const ruleScope = { seasonId: 3, rama: 'F', categoria: 'Mayores', division: '1º Division' };
+assert.deepEqual(firstPlacePlayoffRule(firstTie, ruleScope), { applies: true, tiedForFirst: true });
+assert.deepEqual(firstPlacePlayoffRule(firstTie, { ...ruleScope, rama: 'M', division: 'Liga de Honor Plata' }), { applies: true, tiedForFirst: true });
+assert.deepEqual(firstPlacePlayoffRule([], ruleScope), { applies: true, tiedForFirst: false });
+assert.equal(firstPlacePlayoffRule([{ points: 27, played: 9 }, ...firstTie], ruleScope).tiedForFirst, false);
+assert.equal(firstPlacePlayoffRule(firstTie.map(row => ({ ...row, points: 24 })), ruleScope).tiedForFirst, false);
+assert.equal(firstPlacePlayoffRule([{ points: 0, played: 0 }, { points: 0, played: 0 }], ruleScope).tiedForFirst, false);
+for (const outside of [{ seasonId: 4 }, { categoria: 'Juveniles' }, { rama: '?' }, { division: 'LHC Hipotecario Seguros' }]) {
+  assert.deepEqual(firstPlacePlayoffRule(firstTie, { ...ruleScope, ...outside }), { applies: false, tiedForFirst: false });
+}

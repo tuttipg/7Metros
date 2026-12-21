@@ -45,7 +45,30 @@ export function clubBadge(club, small = false) {
     return `<span class="${cls}" data-club-tone="${id % 6}">${fallback}</span>`;
   }
 
-  return `<span class="${cls}" data-club-tone="${id % 6}"><span style="grid-area:1/1">${fallback}</span><img src="${esc(logoUrl)}" alt="" loading="lazy" decoding="async" style="grid-area:1/1;width:82%;height:82%;object-fit:contain;background:#fff;border-radius:16%" onerror="this.remove()"></span>`;
+  return `<span class="${cls}" data-club-tone="${id % 6}"><span>${fallback}</span><img data-club-logo src="${esc(logoUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`;
+}
+
+const badgeDocuments = new WeakSet();
+
+function bindClubLogos(root) {
+  if (badgeDocuments.has(root)) return;
+  badgeDocuments.add(root);
+
+  // Image events do not bubble. Capture also covers badges added after filtering.
+  function resolveLogo(event) {
+    const img = event.target;
+    if (!img?.matches?.('img[data-club-logo]')) return;
+    if (event.type === 'load' && img.naturalWidth > 0) {
+      img.classList.add('is-loaded');
+      img.parentElement?.classList.add('has-club-logo');
+    } else {
+      img.parentElement?.classList.remove('has-club-logo');
+      img.remove();
+    }
+  }
+
+  root.addEventListener('load', resolveLogo, true);
+  root.addEventListener('error', resolveLogo, true);
 }
 
 export function showToast(message) {
@@ -58,6 +81,7 @@ export function showToast(message) {
 }
 
 export function renderShell() {
+  bindClubLogos(document);
   const page = document.body.dataset.page || 'inicio';
   const primary = [
     ['inicio', 'index.html', 'home', 'Inicio'],
