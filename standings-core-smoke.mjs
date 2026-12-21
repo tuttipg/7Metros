@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { firstPlacePlayoffRule, sortStandingsOlympic } from './standings-core.mjs';
+import { firstPlacePlayoffRule, hasVerifiedStandings, sortStandingsOlympic } from './standings-core.mjs';
 
 const clubs = [
   { teamId: 1, name: 'A', points: 20, gd: -5, gf: 100, ga: 105 },
@@ -44,6 +44,12 @@ assert.deepEqual(
   [22, 21],
   'Sin partidos entre empatados debe usarse el criterio general disponible'
 );
+
+// Sin resultados finales no hay ranking, aunque haya clubes y partidos programados.
+assert.equal(hasVerifiedStandings([]), false);
+assert.equal(hasVerifiedStandings([{ played: 0, points: 0 }, { played: 0, points: 0 }]), false);
+assert.equal(hasVerifiedStandings([{ played: 0 }, { played: 1, points: 3 }]), true);
+assert.equal(hasVerifiedStandings([{ played: '1' }]), false, 'No inferir resultados de datos sin normalizar');
 
 console.log('✓ standings-core-smoke: desempate olímpico y fallback general OK');
 
