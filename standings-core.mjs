@@ -111,6 +111,14 @@ export function sortStandingsOlympic(clubs, matches = []) {
 }
 
 
+// Una tabla sin partidos finales verificados no tiene orden deportivo que publicar.
+// Evita presentar como clasificación una lista de equipos empatados artificialmente en cero.
+export function hasVerifiedStandings(standings) {
+  return Array.isArray(standings) && standings.some(club =>
+    Number.isSafeInteger(club?.played) && club.played > 0
+  );
+}
+
 // Clausura 2026: the official two-team first-place playoff is outside the
 // statistical ranking. This does not infer a playoff date, result or champion.
 export const CLAUSURA_2026_PLAYOFF_SOURCE = 'https://femebal.com/wp-content/uploads/2026/11/Adenda-Sistema-de-Desempate-Clausura-2026-actualizada.pdf';
