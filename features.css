@@ -108,3 +108,13 @@
 @media (max-width: 980px) {
   .match-participation-grid, .match-stats-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Mobile legibility 7Metros: readable controls and fixtures without zooming. */
+@media (max-width:760px) {
+  .competition-select, .filter-select { min-height:44px; font-size:13px; }
+  .feature-match-team { min-width:0; font-size:12px; line-height:1.4; }
+  .feature-match-team b { white-space:normal; overflow-wrap:anywhere; }
+  .competition-summary-bar span { font-size:12px; }
+  .club-card p { font-size:12px; line-height:1.5; }
+  .result-count { min-height:40px; font-size:11px; }
+}
