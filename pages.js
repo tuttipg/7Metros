@@ -9,7 +9,7 @@ import {
 } from './utils.js';
 import { clubBadge, icon, dataFreshnessLabel } from './ui.js';
 import { SEASON_ID } from './config.js';
-import { CLAUSURA_2026_PLAYOFF_SOURCE, firstPlacePlayoffRule } from './standings-core.mjs';
+import { CLAUSURA_2026_PLAYOFF_SOURCE, firstPlacePlayoffRule, hasVerifiedStandings } from './standings-core.mjs';
 import { matchUiStatus } from './match-freshness-core.mjs';
 import { matchDetailHref, matchListBackHref, matchRoundKey, readMatchListFilters, withMatchListFilters } from './match-list-query.mjs';
 
@@ -71,7 +71,7 @@ function compactMatch(match) {
 }
 
 function miniStandingsGroup(title, standings) {
-  if (!standings.length) return `<section class="home-standings-group"><h3>${esc(title)}</h3>${emptyState('Sin posiciones', 'Todavía no hay resultados suficientes.')}</section>`;
+  if (!hasVerifiedStandings(standings)) return `<section class="home-standings-group"><h3>${esc(title)}</h3>${emptyState('Sin posiciones', 'Todavía no hay resultados suficientes.')}</section>`;
   return `<section class="home-standings-group"><h3>${esc(title)}</h3><div class="mini-standings">${standings.slice(0, 5).map((club, i) => `<a href="club.html?id=${club.id}" class="mini-standing-row"><span class="standing-pos">${i + 1}</span>${clubBadge(club, true)}<b>${esc(club.name)}</b><span>${club.played} PJ</span><strong>${club.points} pts</strong></a>`).join('')}</div></section>`;
 }
 
@@ -449,6 +449,12 @@ function renderStandings() {
   const tbody = document.getElementById('standings-body');
   if (!tbody) return;
   const standings = getStandings();
+  if (!hasVerifiedStandings(standings)) {
+    const notice = document.getElementById('standings-rule');
+    if (notice) notice.innerHTML = '';
+    tbody.innerHTML = `<tr><td colspan="11">${emptyState('Sin tabla de posiciones verificadas', 'Hay equipos y calendario cargados, pero todavía no hay resultados finales oficiales. No mostramos una clasificación basada en ceros.')}</td></tr>`;
+    return;
+  }
   const rule = firstPlacePlayoffRule(standings, { ...state.filters, seasonId: SEASON_ID });
   const notice = document.getElementById('standings-rule');
   if (notice) notice.innerHTML = rule.applies ? `<section class="card info-callout">
