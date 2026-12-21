@@ -452,7 +452,7 @@ function renderStandings() {
   if (!hasVerifiedStandings(standings)) {
     const notice = document.getElementById('standings-rule');
     if (notice) notice.innerHTML = '';
-    tbody.innerHTML = `<tr><td colspan="11">${emptyState('Sin tabla de posiciones verificadas', 'Hay equipos y calendario cargados, pero todavía no hay resultados finales oficiales. No mostramos una clasificación basada en ceros.')}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11">${emptyState('Sin posiciones verificadas', 'Hay equipos y calendario cargados, pero todavía no hay resultados finales oficiales. No mostramos una clasificación basada en ceros.')}</td></tr>`;
     return;
   }
   const rule = firstPlacePlayoffRule(standings, { ...state.filters, seasonId: SEASON_ID });
